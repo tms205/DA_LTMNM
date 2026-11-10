@@ -34,9 +34,10 @@ export function initLibraryMotion() {
         const quoteCard = document.querySelector('[data-parallax-quote]');
         if (quoteCard) {
             const handleMouseMove = (e) => {
-                const { innerWidth, innerHeight } = window;
-                const ndcX = (e.clientX / innerWidth) - 0.5;
-                const ndcY = (e.clientY / innerHeight) - 0.5;
+                const width = window.innerWidth || 1;
+                const height = window.innerHeight || 1;
+                const ndcX = (e.clientX / width) - 0.5;
+                const ndcY = (e.clientY / height) - 0.5;
                 gsap.to(quoteCard, {
                     rotateY: ndcX * 8,
                     rotateX: -ndcY * 6,
@@ -67,6 +68,7 @@ export function initLibraryMotion() {
         // 3. Smooth GSAP Counter Animation (.metric-count, .stat-value[data-count])
         const counters = document.querySelectorAll('.metric-count, .stat-value[data-count]');
         if (counters.length && typeof IntersectionObserver !== 'undefined') {
+            const counterTweens = [];
             const counterObserver = new IntersectionObserver((entries) => {
                 for (const { target, isIntersecting } of entries) {
                     if (!isIntersecting) continue;
@@ -77,7 +79,7 @@ export function initLibraryMotion() {
                     if (isNaN(targetVal) || targetVal <= 0) continue;
 
                     const counterObj = { val: 0 };
-                    gsap.to(counterObj, {
+                    const tween = gsap.to(counterObj, {
                         val: targetVal,
                         duration: DURATIONS.smooth,
                         ease: EASINGS.gsap.smooth,
@@ -88,6 +90,7 @@ export function initLibraryMotion() {
                             target.textContent = targetVal.toLocaleString('vi-VN');
                         },
                     });
+                    counterTweens.push(tween);
                 }
             }, { threshold: 0.1 });
 
@@ -95,6 +98,7 @@ export function initLibraryMotion() {
 
             cleanupFns.push(() => {
                 counterObserver.disconnect();
+                counterTweens.forEach((t) => t.kill());
                 gsap.killTweensOf(counters);
             });
         }
