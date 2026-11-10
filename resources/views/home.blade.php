@@ -1,315 +1,389 @@
 @extends('layouts.app')
 
-@section('title', 'Bảng điều khiển')
+@section('title', auth()->user()->isAdmin() ? 'Tổng quan thư viện' : 'Trang chủ')
+@section('breadcrumb', 'Tổng quan')
 
 @section('content')
-<div class="container-fluid px-0">
-    <!-- Page Header & Action Bar -->
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+@if (auth()->user()->isAdmin())
+    {{-- ========================================================
+         ADMIN DASHBOARD (CLONED FROM AdminDashboard / OperationsDashboard)
+         ======================================================== --}}
+    <header class="dashboard-heading cinematic-workspace">
         <div>
-            <div class="section-label">
-                <i class="bi bi-speedometer2 me-1"></i> Bảng điều khiển
+            <span class="eyebrow">TỔNG QUAN THƯ VIỆN</span>
+            <h1>Tổng quan thư viện</h1>
+            <p>Theo dõi thư viện và kết nối mọi hoạt động trong một không gian.</p>
+            <a href="{{ route('home') }}" class="btn btn-outline">
+                <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i> Làm mới
+            </a>
+        </div>
+        <x-reading-illustration :compact="true" />
+    </header>
+
+    {{-- 4 Thẻ chỉ số tổng quan (KPIs) --}}
+    <section class="overview-metrics" aria-label="Các chỉ số thư viện">
+        <a href="{{ route('admin.saches.index') }}" class="overview-metric">
+            <div class="metric-top">
+                <span>Đầu sách trong thư viện</span>
+                <i class="bi bi-book-half" aria-hidden="true"></i>
             </div>
-            <h1 class="page-heading h3 mb-1">
-                Xin chào, {{ Auth::user()->name }}!
-            </h1>
-            <p class="text-muted small mb-0">
-                {{ Auth::user()->isAdmin() ? 'Theo dõi tổng quan dữ liệu sách, độc giả và tiến độ xử lý phiếu mượn trả hôm nay.' : 'Quản lý thuận tiện danh sách sách đang mượn, hạn trả và xem lại toàn bộ lịch sử đọc của bạn.' }}
-            </p>
-        </div>
+            <strong class="metric-number metric-count" data-count="{{ $thongKe['sach'] }}">{{ number_format($thongKe['sach'], 0, ',', '.') }}</strong>
+            <span class="metric-bottom">
+                <span>Khám phá kho sách</span>
+                <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+            </span>
+        </a>
 
-        <div class="d-flex flex-wrap gap-2">
-            @if (Auth::user()->isAdmin())
-                <a href="{{ route('admin.phieu-muons.create') }}" class="btn btn-primary shadow-sm">
-                    <i class="bi bi-plus-circle me-1"></i> Lập phiếu mượn
-                </a>
-                <a href="{{ route('admin.saches.create') }}" class="btn btn-outline-secondary">
-                    <i class="bi bi-book me-1"></i> Thêm sách mới
-                </a>
-            @else
-                <a href="{{ route('catalog.index') }}" class="btn btn-primary shadow-sm">
-                    <i class="bi bi-search me-1"></i> Tra cứu kho sách
-                </a>
-                <a href="{{ route('user.phieu-muons.index') }}" class="btn btn-outline-secondary">
-                    <i class="bi bi-clock-history me-1"></i> Lịch sử mượn
-                </a>
-            @endif
-        </div>
-    </div>
+        <a href="{{ route('admin.users.index') }}" class="overview-metric">
+            <div class="metric-top">
+                <span>Hồ sơ độc giả</span>
+                <i class="bi bi-people" aria-hidden="true"></i>
+            </div>
+            <strong class="metric-number metric-count" data-count="{{ $thongKe['doc_gia'] }}">{{ number_format($thongKe['doc_gia'], 0, ',', '.') }}</strong>
+            <span class="metric-bottom">
+                <span>Quản lý độc giả</span>
+                <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+            </span>
+        </a>
 
-    <!-- Metrics Overview Section -->
-    @if (Auth::user()->isAdmin())
-        <div class="row g-3 mb-4">
-            @php
-                $adminStats = [
-                    [
-                        'label' => 'Đầu sách',
-                        'value' => $thongKe['sach'],
-                        'icon' => 'bi-book-half',
-                        'color' => '#1abb9c',
-                        'bg' => '#e6f7f4',
-                        'route' => route('admin.saches.index')
-                    ],
-                    [
-                        'label' => 'Tác giả',
-                        'value' => $thongKe['tac_gia'],
-                        'icon' => 'bi-people-fill',
-                        'color' => '#3498db',
-                        'bg' => '#f0f9ff',
-                        'route' => route('admin.tac-gias.index')
-                    ],
-                    [
-                        'label' => 'Thể loại',
-                        'value' => $thongKe['the_loai'],
-                        'icon' => 'bi-tags-fill',
-                        'color' => '#f39c12',
-                        'bg' => '#fffbeb',
-                        'route' => route('admin.the-loais.index')
-                    ],
-                    [
-                        'label' => 'Độc giả',
-                        'value' => $thongKe['doc_gia'],
-                        'icon' => 'bi-person-badge-fill',
-                        'color' => '#059669',
-                        'bg' => '#ecfdf5',
-                        'route' => route('admin.users.index')
-                    ],
-                    [
-                        'label' => 'Đang mượn',
-                        'value' => $thongKe['dang_muon'],
-                        'icon' => 'bi-arrow-left-right',
-                        'color' => '#6366f1',
-                        'bg' => '#eef2ff',
-                        'route' => route('admin.phieu-muons.index', ['trang_thai' => 'dang_muon'])
-                    ],
-                    [
-                        'label' => 'Quá hạn',
-                        'value' => $thongKe['qua_han'],
-                        'icon' => 'bi-exclamation-triangle-fill',
-                        'color' => '#e74c3c',
-                        'bg' => '#fef2f2',
-                        'route' => route('admin.phieu-muons.index', ['trang_thai' => 'qua_han'])
-                    ],
-                ];
-            @endphp
-            @foreach ($adminStats as $item)
-                <div class="col-6 col-md-4 col-xl-2">
-                    <a href="{{ $item['route'] }}" class="text-decoration-none">
-                        <div class="stat-card">
-                            <div class="d-flex align-items-center justify-content-between mb-2">
-                                <div class="stat-icon-wrapper" style="background-color: {{ $item['bg'] }}; color: {{ $item['color'] }}; width: 2.5rem; height: 2.5rem; font-size: 1.15rem;">
-                                    <i class="bi {{ $item['icon'] }}"></i>
-                                </div>
-                                <i class="bi bi-arrow-up-right text-muted small"></i>
-                            </div>
-                            <div class="stat-value">{{ $item['value'] }}</div>
-                            <div class="stat-label text-truncate">{{ $item['label'] }}</div>
-                        </div>
+        <a href="{{ route('admin.phieu-muons.index', ['trang_thai' => 'dang_muon']) }}" class="overview-metric">
+            <div class="metric-top">
+                <span>Sách đang lưu hành</span>
+                <i class="bi bi-book" aria-hidden="true"></i>
+            </div>
+            <strong class="metric-number metric-count" data-count="{{ $thongKe['dang_luu_hanh'] }}">{{ number_format($thongKe['dang_luu_hanh'], 0, ',', '.') }}</strong>
+            <span class="metric-bottom">
+                <span>Đang mượn &amp; chờ trả</span>
+                <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+            </span>
+        </a>
+
+        <a href="{{ route('admin.phieu-muons.index', ['trang_thai' => 'cho_duyet']) }}" class="overview-metric metric-accent">
+            <div class="metric-top">
+                <span>Yêu cầu chờ duyệt</span>
+                <i class="bi bi-clock" aria-hidden="true"></i>
+            </div>
+            <strong class="metric-number metric-count" data-count="{{ $thongKe['cho_duyet'] }}">{{ number_format($thongKe['cho_duyet'], 0, ',', '.') }}</strong>
+            <span class="metric-bottom">
+                <span>Xử lý yêu cầu</span>
+                <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+            </span>
+        </a>
+    </section>
+
+    {{-- Banner quản lý phạt (Bảo toàn đầy đủ nghiệp vụ quản lý phạt) --}}
+    @if (($thongKe['phieu_phat'] ?? 0) > 0)
+        <div class="dashboard-panel mb-4 p-3 p-md-4">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="attention-icon" style="background: var(--status-danger-soft); color: var(--status-danger-text);">
+                        <i class="bi bi-cash-coin fs-5" aria-hidden="true"></i>
+                    </span>
+                    <div>
+                        <strong style="color: var(--text-primary); font-size: 13.5px;">Quản lý phiếu phạt vi phạm</strong>
+                        <small style="color: var(--text-muted); display: block;">{{ $thongKe['phieu_phat'] }} phiếu ghi nhận trong hệ thống</small>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-4">
+                    <div>
+                        <small class="text-danger d-block">Tiền phạt chưa thu:</small>
+                        <strong class="text-danger fs-6">{{ number_format($thongKe['tien_phat_chua_thu'], 0, ',', '.') }} đ</strong>
+                    </div>
+                    <div>
+                        <small class="text-success d-block">Tiền phạt đã thu:</small>
+                        <strong class="text-success fs-6">{{ number_format($thongKe['tien_phat_da_thu'], 0, ',', '.') }} đ</strong>
+                    </div>
+                    <a href="{{ route('admin.phieu-phats.index') }}" class="btn btn-outline btn-sm">
+                        Chi tiết phạt <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
                     </a>
                 </div>
-            @endforeach
-
-            <!-- Financial Penalties Banner -->
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-body p-3 p-md-4">
-                        <div class="row g-3 align-items-center">
-                            <div class="col-md-4">
-                                <div class="d-flex align-items-center gap-3">
-                                    <div class="stat-icon-wrapper" style="background-color: #fef2f2; color: #e74c3c; width: 2.75rem; height: 2.75rem; font-size: 1.35rem;">
-                                        <i class="bi bi-cash-coin"></i>
-                                    </div>
-                                    <div>
-                                        <div class="text-muted small fw-semibold">Quản lý phiếu phạt vi phạm</div>
-                                        <div class="h6 fw-bold text-dark mb-0">{{ $thongKe['phieu_phat'] }} phiếu ghi nhận</div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-6 col-md-3">
-                                <div class="small text-danger fw-semibold">Tiền phạt chưa thu:</div>
-                                <div class="h5 fw-bold text-danger mb-0">{{ number_format($thongKe['tien_phat_chua_thu'], 0, ',', '.') }} đ</div>
-                            </div>
-                            <div class="col-6 col-md-3">
-                                <div class="small text-success fw-semibold">Tiền phạt đã thu:</div>
-                                <div class="h5 fw-bold text-success mb-0">{{ number_format($thongKe['tien_phat_da_thu'], 0, ',', '.') }} đ</div>
-                            </div>
-                            <div class="col-md-2 text-md-end">
-                                <a href="{{ route('admin.phieu-phats.index') }}" class="btn btn-sm btn-outline-danger">
-                                    Chi tiết phạt <i class="bi bi-arrow-right ms-1"></i>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </div>
-        </div>
-    @else
-        <!-- Reader Metrics -->
-        <div class="row g-3 mb-4">
-            @php
-                $userStats = [
-                    [
-                        'label' => 'Tổng lượt mượn',
-                        'value' => $thongKe['tong'],
-                        'icon' => 'bi-collection-play-fill',
-                        'color' => '#1abb9c',
-                        'bg' => '#e6f7f4'
-                    ],
-                    [
-                        'label' => 'Sách đang giữ',
-                        'value' => $thongKe['dang_muon'],
-                        'icon' => 'bi-book-half',
-                        'color' => '#3498db',
-                        'bg' => '#f0f9ff'
-                    ],
-                    [
-                        'label' => 'Đã trả hoàn tất',
-                        'value' => $thongKe['da_tra'],
-                        'icon' => 'bi-check2-circle',
-                        'color' => '#059669',
-                        'bg' => '#ecfdf5'
-                    ],
-                    [
-                        'label' => 'Lượt quá hạn',
-                        'value' => $thongKe['qua_han'],
-                        'icon' => 'bi-exclamation-octagon-fill',
-                        'color' => '#e74c3c',
-                        'bg' => '#fef2f2'
-                    ],
-                ];
-            @endphp
-            @foreach ($userStats as $item)
-                <div class="col-6 col-lg-3">
-                    <div class="stat-card">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="stat-icon-wrapper flex-shrink-0" style="background-color: {{ $item['bg'] }}; color: {{ $item['color'] }};">
-                                <i class="bi {{ $item['icon'] }}"></i>
-                            </div>
-                            <div>
-                                <div class="stat-value">{{ $item['value'] }}</div>
-                                <div class="stat-label">{{ $item['label'] }}</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-
-            @if (($thongKe['tien_phat_chua_nop'] ?? 0) > 0)
-                <div class="col-12">
-                    <div class="alert alert-danger d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-0 rounded-2 shadow-sm border-0 bg-danger-subtle text-danger-emphasis">
-                        <div class="d-flex align-items-center gap-3">
-                            <i class="bi bi-exclamation-triangle-fill fs-3 text-danger"></i>
-                            <div>
-                                <div class="fw-bold">Bạn có khoản tiền phạt quá hạn cần thanh toán!</div>
-                                <div class="small">Số tiền phạt trả sách trễ hạn chưa nộp: <strong class="text-danger fs-6">{{ number_format($thongKe['tien_phat_chua_nop'], 0, ',', '.') }} VNĐ</strong>.</div>
-                            </div>
-                        </div>
-                        <a href="{{ route('user.phieu-phats.index') }}" class="btn btn-danger btn-sm text-nowrap shadow-sm">
-                            <i class="bi bi-cash-coin me-1"></i> Xem chi tiết phiếu phạt
-                        </a>
-                    </div>
-                </div>
-            @endif
         </div>
     @endif
 
-    <!-- Recent Loans Table Card (Gentelella x_panel) -->
-    <div class="card">
-        <div class="card-header py-3 px-3 px-md-4">
-            <h2 class="card-header-title">
-                <i class="bi bi-clock-history text-primary"></i>
-                <span>Phiếu mượn gần đây</span>
-            </h2>
-            <a href="{{ Auth::user()->isAdmin() ? route('admin.phieu-muons.index') : route('user.phieu-muons.index') }}" class="btn btn-outline-primary btn-sm">
-                <span>Xem tất cả</span>
-                <i class="bi bi-chevron-right small ms-1"></i>
-            </a>
+    {{-- BỐ CỤC 2 CỘT CHÍNH THEO BẢN MẪU --}}
+    <div class="dashboard-columns">
+        {{-- ========================================================
+             CỘT TRÁI (LEFT COLUMN): Phân bổ phiếu mượn & Điều hướng
+             ======================================================== --}}
+        <div class="dashboard-sidebar-column">
+            {{-- 1. PHÂN BỔ PHIẾU MƯỢN (DONUT CHART) --}}
+            <section class="dashboard-panel distribution-panel" aria-label="Phân bổ phiếu mượn">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Phân bổ phiếu mượn</h2>
+                        <p>Tỷ lệ lưu hành các phiếu theo trạng thái.</p>
+                    </div>
+                </div>
+
+                <x-distribution-donut :counts="$donutCounts" :total="$totalDonut" />
+            </section>
+
+            {{-- 2. ĐIỀU HƯỚNG / THAO TÁC THƯỜNG DÙNG --}}
+            <section class="dashboard-panel quick-panel" aria-label="Thao tác thường dùng">
+                <div class="panel-heading">
+                    <div>
+                        <span class="eyebrow">ĐIỀU HƯỚNG</span>
+                        <h2>Thao tác thường dùng</h2>
+                    </div>
+                </div>
+
+                <a class="quick-link" href="{{ route('admin.saches.index') }}">
+                    <i class="bi bi-book" aria-hidden="true"></i>
+                    <span>
+                        <strong>Quản lý kho sách</strong>
+                        <small>Cập nhật danh mục &amp; tồn kho</small>
+                    </span>
+                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </a>
+
+                <a class="quick-link" href="{{ route('admin.users.index') }}">
+                    <i class="bi bi-people" aria-hidden="true"></i>
+                    <span>
+                        <strong>Danh bạ độc giả</strong>
+                        <small>Hồ sơ &amp; trạng thái tài khoản</small>
+                    </span>
+                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </a>
+
+                <a class="quick-link" href="{{ route('admin.phieu-muons.index') }}">
+                    <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+                    <span>
+                        <strong>Quản lý mượn trả</strong>
+                        <small>Duyệt yêu cầu &amp; xác nhận trả</small>
+                    </span>
+                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </a>
+
+                <a class="quick-link" href="{{ route('admin.library-settings.edit') }}">
+                    <i class="bi bi-sliders" aria-hidden="true"></i>
+                    <span>
+                        <strong>Cấu hình hệ thống</strong>
+                        <small>Quản lý thời hạn &amp; chế độ bảo trì</small>
+                    </span>
+                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </a>
+            </section>
         </div>
 
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-modern table-hover align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th style="width: 80px;">Mã</th>
-                            @if (Auth::user()->isAdmin())
-                                <th>Độc giả</th>
-                            @endif
-                            <th>Tên sách mượn</th>
-                            <th>Ngày mượn</th>
-                            <th>Hạn trả</th>
-                            <th>Trạng thái</th>
-                            <th class="text-end">Chi tiết</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($phieuMuons as $phieuMuon)
-                            <tr>
-                                <td>
-                                    <span class="badge badge-subtle-neutral fw-bold font-monospace">
-                                        #{{ $phieuMuon->id }}
-                                    </span>
-                                </td>
-                                @if (Auth::user()->isAdmin())
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <div class="user-avatar" style="width: 1.85rem; height: 1.85rem; font-size: 0.75rem;">
-                                                {{ mb_strtoupper(mb_substr($phieuMuon->user->name, 0, 1)) }}
-                                            </div>
-                                            <div>
-                                                <div class="fw-semibold text-dark">{{ $phieuMuon->user->name }}</div>
-                                                <div class="small text-muted">{{ $phieuMuon->user->email }}</div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                @endif
-                                <td>
-                                    <div class="d-flex align-items-center gap-2">
-                                        <div class="book-cover-thumbnail">
-                                            <x-book-cover :sach="$phieuMuon->sach" class="w-100" />
-                                        </div>
-                                        <div>
-                                            <a href="{{ Auth::user()->isAdmin() ? route('admin.saches.show', $phieuMuon->sach) : route('catalog.show', $phieuMuon->sach) }}" class="fw-semibold text-dark text-decoration-none">
-                                                {{ $phieuMuon->sach->ten_sach }}
+        {{-- ========================================================
+             CỘT PHẢI (RIGHT COLUMN): Hoạt động mượn trả & Cần lưu ý
+             ======================================================== --}}
+        <div class="dashboard-main-column">
+            {{-- 1. HOẠT ĐỘNG MƯỢN TRẢ (BẢNG GIAO DỊCH GẦN NHẤT) --}}
+            <section class="dashboard-panel" aria-label="Hoạt động mượn trả">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Hoạt động mượn trả</h2>
+                        <p>Các phiếu gần nhất theo mã giao dịch.</p>
+                    </div>
+                    <a href="{{ route('admin.phieu-muons.index') }}">
+                        Xem tất cả <i class="bi bi-arrow-up-right ms-1" aria-hidden="true"></i>
+                    </a>
+                </div>
+
+                @if ($phieuMuons->isEmpty())
+                    <div class="empty-state p-4 text-center">
+                        <div class="empty-state-icon mb-2 text-muted">
+                            <i class="bi bi-clipboard-x fs-2" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="h6 fw-semibold">Chưa có phiếu mượn trả</h3>
+                        <p class="text-muted small mb-0">Yêu cầu mượn sách từ độc giả sẽ xuất hiện tại đây.</p>
+                    </div>
+                @else
+                    <div class="dashboard-table-wrap">
+                        <table class="dashboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Sách / Độc giả</th>
+                                    <th>Ngày mượn</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($phieuMuons as $r)
+                                    <tr>
+                                        <td>
+                                            <a href="{{ route('admin.phieu-muons.show', $r) }}" class="text-decoration-none">
+                                                <strong>{{ $r->sach->ten_sach }}</strong>
+                                                <small>{{ $r->user->name }} · {{ $r->sach->theLoai?->ten_the_loai }} · #{{ $r->id }}</small>
                                             </a>
-                                            <div class="small text-muted">{{ $phieuMuon->sach->theLoai->ten_the_loai }}</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <span class="text-secondary small">{{ $phieuMuon->ngay_muon->format('d/m/Y') }}</span>
-                                </td>
-                                <td>
-                                    <span class="fw-semibold small {{ $phieuMuon->trangThaiHienThi() === 'qua_han' ? 'text-danger' : 'text-secondary' }}">
-                                        {{ $phieuMuon->ngay_tra_du_kien->format('d/m/Y') }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <x-loan-status :phieu-muon="$phieuMuon" />
-                                </td>
-                                <td class="text-end">
-                                    <a href="{{ Auth::user()->isAdmin() ? route('admin.phieu-muons.show', $phieuMuon) : route('user.phieu-muons.show', $phieuMuon) }}" class="btn btn-outline-secondary btn-sm">
-                                        Xem
-                                    </a>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="{{ Auth::user()->isAdmin() ? 7 : 6 }}" class="text-center py-5">
-                                    <div class="empty-state">
-                                        <div class="empty-state-icon">
-                                            <i class="bi bi-inbox"></i>
-                                        </div>
-                                        <h3 class="h6 fw-bold text-dark">Chưa có phiếu mượn nào</h3>
-                                        <p class="text-muted small mb-0">Hệ thống chưa ghi nhận lượt mượn sách nào trong cơ sở dữ liệu.</p>
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                                        </td>
+                                        <td>{{ $r->ngay_muon?->format('d/m/Y') ?? '—' }}</td>
+                                        <td>
+                                            <x-loan-status :phieu-muon="$r" />
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </section>
+
+            {{-- 2. CẦN LƯU Ý (DANH SÁCH QUÁ HẠN) --}}
+            <section class="dashboard-panel" aria-label="Cần lưu ý">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Cần lưu ý</h2>
+                        <p>Những cuốn sách đã qua thời hạn hoàn trả.</p>
+                    </div>
+                    <span class="badge-clean badge-warning">
+                        {{ $thongKe['qua_han'] }} quá hạn
+                    </span>
+                </div>
+
+                @if ($overdueLoans->isNotEmpty())
+                    <div class="attention-list">
+                        @foreach ($overdueLoans as $r)
+                            <a href="{{ route('admin.phieu-muons.index', ['trang_thai' => 'qua_han']) }}">
+                                <span class="attention-icon">
+                                    <i class="bi bi-clock" aria-hidden="true"></i>
+                                </span>
+                                <span>
+                                    <strong>{{ $r->sach->ten_sach }}</strong>
+                                    <small>{{ $r->user->name }} · {{ $r->sach->theLoai?->ten_the_loai }} · Hạn {{ $r->ngay_tra_du_kien?->format('d/m/Y') }}</small>
+                                </span>
+                                <span class="text-danger">{{ $r->soNgayQuaHanHienTai() }} ngày</span>
+                                <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                            </a>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="attention-empty">
+                        Chưa ghi nhận sách quá hạn trong các phiếu hiện tại.
+                    </div>
+                @endif
+            </section>
         </div>
     </div>
-</div>
+
+@else
+    {{-- ========================================================
+         READER DASHBOARD (CLONED FROM UserDashboard / UserLayout)
+         ======================================================== --}}
+    <div class="discovery-page">
+        {{-- Discovery Hero --}}
+        <section class="discovery-hero">
+            <div class="discovery-copy">
+                <span class="eyebrow">CHÀO {{ mb_strtoupper(auth()->user()->name) }} · CHÀO MỘT NGÀY MỚI</span>
+                <h1>Cuốn sách tiếp theo.<br><em>Một thế giới mới.</em></h1>
+                <p>Dành một chút thời gian cho điều bạn muốn biết.<br>Tìm cuốn sách đồng hành cùng bạn hôm nay.</p>
+                <a class="btn btn-primary" href="{{ route('catalog.index') }}">
+                    Khám phá thư viện <i class="bi bi-arrow-up-right ms-1" aria-hidden="true"></i>
+                </a>
+            </div>
+            <x-reading-illustration :compact="false" />
+        </section>
+
+        {{-- Reading Strip "Tủ sách của tôi" --}}
+        <section class="reading-strip">
+            <div>
+                <i class="bi bi-bookmark-check-fill fs-4" style="color: var(--primary-accent);" aria-hidden="true"></i>
+                <span>
+                    <strong>Tủ sách của {{ auth()->user()->name }}</strong>
+                    <small>
+                        @if ($userActiveCount > 0)
+                            Bạn có {{ $userActiveCount }} cuốn đang mượn hoặc chờ xác nhận trả.
+                        @else
+                            Hành trình đọc mới bắt đầu từ một cuốn sách.
+                        @endif
+                    </small>
+                </span>
+            </div>
+            <a href="{{ route('user.phieu-muons.index') }}">
+                Xem tủ sách <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+            </a>
+        </section>
+
+        {{-- Alert nợ phạt quá hạn (nếu có) --}}
+        @if (($thongKe['tien_phat_chua_nop'] ?? 0) > 0)
+            <div class="dashboard-panel my-3 p-3 border-danger" style="background-color: var(--status-danger-soft);">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="bi bi-exclamation-triangle-fill fs-3 text-danger" aria-hidden="true"></i>
+                        <div>
+                            <strong class="text-danger d-block">Bạn có khoản tiền phạt quá hạn cần thanh toán!</strong>
+                            <span class="text-secondary small">Số tiền phạt trả sách trễ hạn chưa nộp: <strong class="text-danger fs-6">{{ number_format($thongKe['tien_phat_chua_nop'], 0, ',', '.') }} VNĐ</strong></span>
+                        </div>
+                    </div>
+                    <a href="{{ route('user.phieu-phats.index') }}" class="btn btn-danger btn-sm text-nowrap">
+                        <i class="bi bi-cash-coin me-1" aria-hidden="true"></i> Xem chi tiết phiếu phạt
+                    </a>
+                </div>
+            </div>
+        @endif
+
+        {{-- Sách đang mượn / sắp đến hạn --}}
+        @if ($userActiveLoans->isNotEmpty())
+            <section class="reader-loan-grid" aria-label="Sách đang mượn">
+                @foreach ($userActiveLoans->take(3) as $r)
+                    <a href="{{ route('user.phieu-muons.show', $r) }}" class="reader-loan">
+                        <i class="bi bi-book fs-4" style="color: var(--primary-accent);" aria-hidden="true"></i>
+                        <div>
+                            <strong>{{ $r->sach->ten_sach }}</strong>
+                            <small class="{{ $r->isQuaHan() ? 'text-danger' : '' }}">
+                                <i class="bi bi-clock" aria-hidden="true"></i>
+                                <span>{{ $r->sach->theLoai?->ten_the_loai }} · </span>
+                                {{ $r->isQuaHan() ? 'Quá hạn '.$r->soNgayQuaHanHienTai().' ngày' : 'Hạn trả: '.($r->ngay_tra_du_kien?->format('d/m/Y') ?? 'Chưa có') }}
+                            </small>
+                        </div>
+                        <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                @endforeach
+            </section>
+        @endif
+
+        {{-- Section "Mới đến thư viện" --}}
+        <section class="discovery-section" aria-label="Mới đến thư viện">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">TRÊN KỆ SÁCH</span>
+                    <h2>Mới đến thư viện</h2>
+                </div>
+                <a href="{{ route('catalog.index') }}">
+                    Tất cả đầu sách <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                </a>
+            </div>
+
+            @if ($newBooks->isEmpty())
+                <div class="empty-state p-5 text-center">
+                    <i class="bi bi-book fs-1 text-muted" aria-hidden="true"></i>
+                    <h3 class="h6 mt-3">Chưa có đầu sách nào</h3>
+                    <p class="text-muted small">Các đầu sách sẽ xuất hiện tại đây khi được thư viện cập nhật.</p>
+                </div>
+            @else
+                <div class="discovery-books">
+                    @foreach ($newBooks as $book)
+                        <article class="clean-book-card">
+                            <div class="book-card-cover">
+                                <a href="{{ route('catalog.show', $book) }}" class="cover-open" aria-label="Xem chi tiết {{ $book->ten_sach }}">
+                                    <x-book-cover :sach="$book" />
+                                </a>
+                            </div>
+                            <div class="card-content">
+                                <span class="card-stock {{ $book->so_luong_con_lai > 0 ? 'in-stock' : '' }}">
+                                    {{ $book->so_luong_con_lai > 0 ? 'Sẵn có · '.$book->so_luong_con_lai.' cuốn' : 'Tạm hết sách' }}
+                                </span>
+                                <h3 class="card-title">
+                                    <a href="{{ route('catalog.show', $book) }}">{{ $book->ten_sach }}</a>
+                                </h3>
+                                <p class="card-author">
+                                    {{ $book->theLoai?->ten_the_loai ? $book->theLoai->ten_the_loai.' · ' : '' }}{{ $book->tacGias->pluck('ten_tac_gia')->join(', ') ?: 'Chưa cập nhật tác giả' }}
+                                </p>
+                                <div class="card-actions">
+                                    @if ($book->so_luong_con_lai > 0)
+                                        <a href="{{ route('user.borrow.index', ['q' => $book->ten_sach]) }}" class="btn-card-borrow">
+                                            Đăng ký mượn <i class="bi bi-arrow-up-right ms-1" aria-hidden="true"></i>
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+    </div>
+@endif
 @endsection

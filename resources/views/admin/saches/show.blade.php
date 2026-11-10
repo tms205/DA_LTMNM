@@ -116,8 +116,8 @@
                                     <div class="fw-semibold text-dark">{{ $phieuMuon->user->name }}</div>
                                     <div class="small text-muted">{{ $phieuMuon->user->email }}</div>
                                 </td>
-                                <td><span class="small text-secondary">{{ $phieuMuon->ngay_muon->format('d/m/Y') }}</span></td>
-                                <td><span class="small text-secondary">{{ $phieuMuon->ngay_tra_du_kien->format('d/m/Y') }}</span></td>
+                                <td><span class="small text-secondary">{{ $phieuMuon->ngay_muon?->format('d/m/Y') ?? '—' }}</span></td>
+                                <td><span class="small text-secondary">{{ $phieuMuon->ngay_tra_du_kien?->format('d/m/Y') ?? '—' }}</span></td>
                                 <td><x-loan-status :phieu-muon="$phieuMuon" /></td>
                                 <td class="text-end">
                                     <a href="{{ route('admin.phieu-muons.show', $phieuMuon) }}" class="btn btn-sm btn-outline-primary">

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\LibrarySettingsController;
 use App\Http\Controllers\Admin\LoanReminderController as AdminLoanReminderController;
 use App\Http\Controllers\Admin\PhieuMuonController as AdminPhieuMuonController;
 use App\Http\Controllers\Admin\PhieuPhatController as AdminPhieuPhatController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Auth\GoogleOtpPasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\User\PhieuMuonController as UserPhieuMuonController;
 use App\Http\Controllers\User\PhieuPhatController as UserPhieuPhatController;
@@ -64,13 +66,25 @@ Route::middleware('auth')->group(function (): void {
     Route::put('/ho-so/mat-khau', [ProfileController::class, 'updatePassword'])->name('profile.updatePassword');
     Route::post('/ho-so/google-2fa', [ProfileController::class, 'toggleGoogle2fa'])->name('profile.toggleGoogle2fa');
 
-    Route::prefix('tai-khoan')->name('user.')->group(function (): void {
+    Route::prefix('thong-bao')->name('notifications.')->group(function (): void {
+        Route::get('/', [NotificationController::class, 'index'])->name('index');
+        Route::get('/chua-doc', [NotificationController::class, 'unreadCount'])->name('unread');
+        Route::patch('/doc-tat-ca', [NotificationController::class, 'readAll'])->name('read-all');
+        Route::patch('/{notification}/doc', [NotificationController::class, 'read'])->whereUuid('notification')->name('read');
+    });
+
+    Route::prefix('tai-khoan')->name('user.')->middleware('role:user')->group(function (): void {
+        Route::get('/dang-ky-muon', [CatalogController::class, 'index'])->name('borrow.index');
+        Route::post('/lich-su-muon', [UserPhieuMuonController::class, 'store'])->name('phieu-muons.store');
         Route::get('/lich-su-muon', [UserPhieuMuonController::class, 'index'])->name('phieu-muons.index');
         Route::get('/lich-su-muon/{phieuMuon}', [UserPhieuMuonController::class, 'show'])->name('phieu-muons.show');
+        Route::patch('/lich-su-muon/{phieuMuon}/yeu-cau-tra', [UserPhieuMuonController::class, 'requestReturn'])->name('phieu-muons.yeu-cau-tra');
         Route::get('/phieu-phat', [UserPhieuPhatController::class, 'index'])->name('phieu-phats.index');
     });
 
     Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function (): void {
+        Route::get('cau-hinh', [LibrarySettingsController::class, 'edit'])->name('library-settings.edit');
+        Route::put('cau-hinh', [LibrarySettingsController::class, 'update'])->name('library-settings.update');
         Route::get('nhac-han-tra', [AdminLoanReminderController::class, 'index'])
             ->name('loan-reminders.index');
         Route::post('nhac-han-tra/gui', [AdminLoanReminderController::class, 'store'])
@@ -83,6 +97,10 @@ Route::middleware('auth')->group(function (): void {
             ->parameters(['saches' => 'sach']);
         Route::patch('phieu-muons/{phieuMuon}/tra-sach', [AdminPhieuMuonController::class, 'traSach'])
             ->name('phieu-muons.tra-sach');
+        Route::patch('phieu-muons/{phieuMuon}/tu-choi-tra', [AdminPhieuMuonController::class, 'rejectReturn'])
+            ->name('phieu-muons.reject-return');
+        Route::patch('phieu-muons/{phieuMuon}/duyet', [AdminPhieuMuonController::class, 'approve'])->name('phieu-muons.approve');
+        Route::patch('phieu-muons/{phieuMuon}/tu-choi', [AdminPhieuMuonController::class, 'reject'])->name('phieu-muons.reject');
         Route::get('phieu-muons/xuat-csv', [AdminPhieuMuonController::class, 'export'])
             ->name('phieu-muons.export');
         Route::resource('phieu-muons', AdminPhieuMuonController::class)

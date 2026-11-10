@@ -42,7 +42,7 @@ class Sach extends Model
 
     public function phieuMuonsDangMuon(): HasMany
     {
-        return $this->phieuMuons()->whereIn('trang_thai', ['dang_muon', 'qua_han']);
+        return $this->phieuMuons()->dangGiu();
     }
 
     public function scopeTimKiem(Builder $query, ?string $keyword): Builder

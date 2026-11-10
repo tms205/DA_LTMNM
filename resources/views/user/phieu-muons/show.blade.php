@@ -7,7 +7,7 @@
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb py-2 px-3 bg-white border rounded-2 shadow-sm small">
-            <li class="breadcrumb-item"><a href="{{ route('user.phieu-muons.index') }}">Lịch sử mượn sách</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('user.phieu-muons.index') }}">Tủ sách của tôi</a></li>
             <li class="breadcrumb-item active">Phiếu mượn #{{ $phieuMuon->id }}</li>
         </ol>
     </nav>
@@ -20,8 +20,25 @@
                 </div>
                 <h1 class="page-heading h3 mb-0">{{ $phieuMuon->sach->ten_sach }}</h1>
             </div>
-            <x-loan-status :phieu-muon="$phieuMuon" />
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <x-loan-status :phieu-muon="$phieuMuon" />
+                @if ($phieuMuon->coTheYeuCauTra())
+                    <form action="{{ route('user.phieu-muons.yeu-cau-tra', $phieuMuon) }}" method="POST">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="btn btn-primary" data-confirm="Gửi yêu cầu trả và mang sách đến quầy thư viện?">Yêu cầu trả sách</button>
+                    </form>
+                @endif
+            </div>
         </div>
+
+        @if ($phieuMuon->trang_thai === 'cho_duyet')
+            <div class="alert alert-warning">Thủ thư đang xem xét yêu cầu. Hạn trả sẽ xuất hiện sau khi duyệt.</div>
+        @elseif ($phieuMuon->trang_thai === 'cho_xac_nhan_tra')
+            <div class="alert alert-info">Vui lòng mang sách đến quầy. Phiếu hoàn tất khi thủ thư xác nhận đã nhận sách.</div>
+        @elseif ($phieuMuon->ly_do_tu_choi)
+            <div class="alert alert-warning"><strong>Lý do từ chối</strong><br>{{ $phieuMuon->ly_do_tu_choi }}</div>
+        @endif
 
         <!-- Loan Pass Card -->
         <div class="card overflow-hidden border shadow-sm">
@@ -50,13 +67,13 @@
 
                             <dt class="col-sm-5 text-muted small fw-semibold">Ngày nhận sách</dt>
                             <dd class="col-sm-7 mb-0">
-                                <span class="text-dark fw-semibold">{{ $phieuMuon->ngay_muon->format('d/m/Y') }}</span>
+                                <span class="text-dark fw-semibold">{{ $phieuMuon->ngay_muon?->format('d/m/Y') ?? '—' }}</span>
                             </dd>
 
                             <dt class="col-sm-5 text-muted small fw-semibold">Hạn hoàn trả</dt>
                             <dd class="col-sm-7 mb-0">
                                 <span class="fw-bold {{ $phieuMuon->trangThaiHienThi() === 'qua_han' ? 'text-danger' : 'text-primary' }}">
-                                    {{ $phieuMuon->ngay_tra_du_kien->format('d/m/Y') }}
+                                    {{ $phieuMuon->ngay_tra_du_kien?->format('d/m/Y') ?? '—' }}
                                 </span>
                             </dd>
 
@@ -67,7 +84,7 @@
                                         {{ $phieuMuon->ngay_tra_thuc_te->format('d/m/Y') }}
                                     </span>
                                 @else
-                                    <span class="text-muted small fst-italic">Đang trong thời gian mượn</span>
+                                    <span class="text-muted small">—</span>
                                 @endif
                             </dd>
 
@@ -94,7 +111,7 @@
                                 </div>
                                 <p class="small mb-1">{{ $phieuMuon->phieuPhat->ly_do }}</p>
                                 <div class="d-flex justify-content-between align-items-center pt-2 border-top border-opacity-25 border-dark">
-                                    <span class="small">Mức phạt ({{ $phieuMuon->phieuPhat->so_ngay_qua_han }} ngày quá hạn &times; 5.000 đ):</span>
+                                    <span class="small">Mức phạt ({{ $phieuMuon->phieuPhat->so_ngay_qua_han }} ngày quá hạn)</span>
                                     <span class="fw-bold fs-5">{{ number_format($phieuMuon->phieuPhat->tong_tien_phat, 0, ',', '.') }} VNĐ</span>
                                 </div>
                                 @if ($phieuMuon->phieuPhat->isChuaNop())

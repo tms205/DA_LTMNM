@@ -76,7 +76,7 @@ class TheLoaiController extends Controller
         $saches = $theLoai->saches()
             ->with(['theLoai', 'tacGias'])
             ->withCount([
-                'phieuMuons as dang_muon_count' => fn ($query) => $query->whereIn('trang_thai', ['dang_muon', 'qua_han']),
+                'phieuMuons as dang_muon_count' => fn ($query) => $query->dangGiu(),
             ])
             ->orderBy('ten_sach')
             ->paginate(10);

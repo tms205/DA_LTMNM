@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Lịch sử mượn sách của tôi')
+@section('title', 'Tủ sách của tôi')
 
 @section('content')
 <div class="container-fluid px-0">
@@ -10,20 +10,26 @@
             <div class="section-label">
                 <i class="bi bi-person-circle me-1"></i> Tài khoản cá nhân
             </div>
-            <h1 class="page-heading h3 mb-1">Lịch sử mượn sách</h1>
-            <p class="text-muted small mb-0">Theo dõi chi tiết các lượt mượn sách, ngày đến hạn hoàn trả và lịch sử đọc cá nhân.</p>
+            <h1 class="page-heading h3 mb-1">Tủ sách của tôi</h1>
+            <p class="text-muted small mb-0">Theo dõi yêu cầu, hạn trả và lịch sử mượn sách của bạn.</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
             <a href="{{ route('user.phieu-phats.index') }}" class="btn btn-outline-danger">
                 <i class="bi bi-cash-coin me-1"></i> Tra cứu phiếu phạt
             </a>
-            <a href="{{ route('catalog.index') }}" class="btn btn-primary shadow-sm">
-                <i class="bi bi-search me-1"></i> Tìm thêm sách mới
+            <a href="{{ route('user.borrow.index') }}" class="btn btn-primary shadow-sm">
+                <i class="bi bi-bookmark-plus me-1"></i> Đăng ký mượn
             </a>
         </div>
     </div>
 
-    <!-- Filter Card -->
+    <nav class="loan-queue" aria-label="Lọc tủ sách theo tiến độ">
+        @foreach (['' => 'Tất cả', 'cho_duyet' => 'Chờ duyệt', 'dang_muon' => 'Đang mượn', 'cho_xac_nhan_tra' => 'Chờ xác nhận trả', 'da_tra' => 'Đã trả'] as $status => $label)
+            <a href="{{ route('user.phieu-muons.index', array_filter(['trang_thai' => $status, 'q' => $keyword], fn ($value) => $value !== '')) }}"
+               @if ($trangThai === $status) aria-current="page" @endif>{{ $label }}</a>
+        @endforeach
+    </nav>
+
     <div class="card mb-4">
         <div class="card-body p-3 p-md-4">
             <form method="GET" action="{{ route('user.phieu-muons.index') }}" class="row g-2 align-items-center">
@@ -34,11 +40,11 @@
                     </div>
                 </div>
                 <div class="col-md-3">
-                    <select name="trang_thai" class="form-select">
+                    <select name="trang_thai" class="form-select" aria-label="Trạng thái phiếu">
                         <option value="">Tất cả trạng thái</option>
-                        <option value="dang_muon" @selected($trangThai === 'dang_muon')>Đang mượn</option>
-                        <option value="qua_han" @selected($trangThai === 'qua_han')>Quá hạn</option>
-                        <option value="da_tra" @selected($trangThai === 'da_tra')>Đã trả</option>
+                        @foreach (\App\Models\PhieuMuon::cacTrangThai() as $status => $label)
+                            <option value="{{ $status }}" @selected($trangThai === $status)>{{ $label }}</option>
+                        @endforeach
                     </select>
                 </div>
                 <div class="col-md-2 d-grid">
@@ -98,10 +104,10 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td><span class="small text-secondary">{{ $phieuMuon->ngay_muon->format('d/m/Y') }}</span></td>
+                                <td><span class="small text-secondary">{{ $phieuMuon->ngay_muon?->format('d/m/Y') ?? '—' }}</span></td>
                                 <td>
                                     <span class="small fw-semibold {{ $phieuMuon->trangThaiHienThi() === 'qua_han' ? 'text-danger' : 'text-secondary' }}">
-                                        {{ $phieuMuon->ngay_tra_du_kien->format('d/m/Y') }}
+                                        {{ $phieuMuon->ngay_tra_du_kien?->format('d/m/Y') ?? '—' }}
                                     </span>
                                 </td>
                                 <td>
@@ -127,7 +133,14 @@
                                         </div>
                                     @endif
                                 </td>
-                                <td class="text-end">
+                                <td class="text-end text-nowrap">
+                                    @if ($phieuMuon->coTheYeuCauTra())
+                                        <form action="{{ route('user.phieu-muons.yeu-cau-tra', $phieuMuon) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="btn btn-sm btn-primary" data-confirm="Gửi yêu cầu trả và mang sách đến quầy thư viện?">Yêu cầu trả</button>
+                                        </form>
+                                    @endif
                                     <a href="{{ route('user.phieu-muons.show', $phieuMuon) }}" class="btn btn-sm btn-outline-primary">
                                         Chi tiết
                                     </a>

@@ -1,0 +1,347 @@
+/* =========================================================================
+   AURA / HUIT LIBRARY — DESIGN SYSTEM TOKENS (LIGHT & DARK MODE)
+   WCAG 2.2 AA Contrast • Standard Semantic Colors • Zero Inversion
+   ========================================================================= */
+
+:root {
+  /* --- LIGHT MODE --- */
+  --bg-app: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #f1f5f9;
+  --bg-surface-subtle: #f8fafc;
+  --bg-surface-muted: #e2e8f0;
+
+  --border-light: #e2e8f0;
+  --border-subtle: #f1f5f9;
+  --border-focus: #087f75;
+  --border-input: #cbd5e1;
+  --border-color: #e2e8f0;
+
+  /* Typography Scale */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-inverse: #ffffff;
+  --text-main: #0f172a;
+
+  /* Brand Accents (Deep Teal) */
+  --primary: #087f75;
+  --primary-accent: #087f75;
+  --primary-accent-hover: #06685f;
+  --primary-dk: #06685f;
+  --primary-accent-soft: #edf7f5;
+  --primary-accent-border: #b8ded8;
+
+  --secondary-accent: #0d9488;
+  --secondary-accent-hover: #0f766e;
+  --secondary-accent-soft: #f0fdfa;
+  --secondary-accent-border: #ccfbf1;
+
+  --admin-sidebar-bg: #0f172a;
+  --admin-sidebar-hover: #1e293b;
+  --admin-accent: #087f75;
+  --admin-accent-hover: #06685f;
+  --admin-accent-soft: #edf7f5;
+  --admin-accent-border: #b8ded8;
+
+  /* Semantic Status */
+  --status-success: #10b981;
+  --status-success-soft: #ecfdf5;
+  --status-success-border: #a7f3d0;
+  --status-success-text: #065f46;
+
+  --status-warning: #f59e0b;
+  --status-warning-soft: #fffbeb;
+  --status-warning-border: #fde68a;
+  --status-warning-text: #92400e;
+
+  --status-danger: #ef4444;
+  --status-danger-soft: #fef2f2;
+  --status-danger-border: #fecaca;
+  --status-danger-text: #991b1b;
+
+  --status-info: #0284c7;
+  --status-info-soft: #f0f9ff;
+  --status-info-border: #bae6fd;
+  --status-info-text: #0369a1;
+
+  --status-purple: #8b5cf6;
+  --status-purple-soft: #f5f3ff;
+  --status-purple-border: #ddd6fe;
+  --status-purple-text: #6b21a8;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 1px 2px -1px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+  --shadow-card: 0 2px 8px -2px rgba(15, 23, 42, 0.05), 0 1px 4px -1px rgba(15, 23, 42, 0.03);
+  --shadow-subtle: var(--shadow-xs);
+
+  /* Radius */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+  --radius: 8px;
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 220ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Motion Design Tokens */
+  --motion-micro: 150ms;
+  --motion-base: 300ms;
+  --motion-smooth: 500ms;
+  --motion-cinematic: 800ms;
+
+  --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-cinema: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Heritage / Literary tokens */
+  --font-body: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Noto Serif', Georgia, serif;
+  --ink: #163e3a;
+  --paper: #f2ede3;
+  --on-accent: #ffffff;
+  color-scheme: light;
+}
+
+/* =========================================================================
+   DARK MODE THEME (Professional Dark Workspace)
+   ========================================================================= */
+[data-theme="dark"] {
+  --bg-app: #0b1220;
+  --bg-surface: #111c2e;
+  --bg-surface-elevated: #19263b;
+  --bg-surface-subtle: #162238;
+  --bg-surface-muted: #1e293b;
+
+  --border-light: #334155;
+  --border-subtle: #1e293b;
+  --border-focus: #5ed4c3;
+  --border-input: #475569;
+  --border-color: #334155;
+
+  /* Typography Scale (WCAG AA >= 4.5:1) */
+  --text-primary: #f1f5f9;
+  --text-secondary: #bac7d5;
+  --text-muted: #9cacc0;
+  --text-inverse: #0f172a;
+  --text-main: #f1f5f9;
+
+  /* Brand Accents (Soft Teal) */
+  --primary: #5ed4c3;
+  --primary-accent: #5ed4c3;
+  --primary-accent-hover: #91e4d7;
+  --primary-dk: #91e4d7;
+  --primary-accent-soft: rgba(94, 212, 195, 0.14);
+  --primary-accent-border: rgba(94, 212, 195, 0.35);
+
+  --secondary-accent: #2dd4bf;
+  --secondary-accent-hover: #5eead4;
+  --secondary-accent-soft: rgba(45, 212, 191, 0.14);
+  --secondary-accent-border: rgba(45, 212, 191, 0.35);
+
+  --admin-sidebar-bg: #070d18;
+  --admin-sidebar-hover: #111c2e;
+  --admin-accent: #5ed4c3;
+  --admin-accent-hover: #91e4d7;
+  --admin-accent-soft: rgba(94, 212, 195, 0.14);
+  --admin-accent-border: rgba(94, 212, 195, 0.35);
+
+  /* Semantic Status (Dark Mode) */
+  --status-success: #34d399;
+  --status-success-soft: rgba(16, 185, 129, 0.16);
+  --status-success-border: rgba(16, 185, 129, 0.35);
+  --status-success-text: #6ee7b7;
+
+  --status-warning: #fbbf24;
+  --status-warning-soft: rgba(245, 158, 11, 0.16);
+  --status-warning-border: rgba(245, 158, 11, 0.35);
+  --status-warning-text: #fde68a;
+
+  --status-danger: #f87171;
+  --status-danger-soft: rgba(239, 68, 68, 0.16);
+  --status-danger-border: rgba(239, 68, 68, 0.35);
+  --status-danger-text: #fca5a5;
+
+  --status-info: #38bdf8;
+  --status-info-soft: rgba(56, 189, 248, 0.16);
+  --status-info-border: rgba(56, 189, 248, 0.35);
+  --status-info-text: #7dd3fc;
+
+  --status-purple: #a78bfa;
+  --status-purple-soft: rgba(139, 92, 246, 0.16);
+  --status-purple-border: rgba(139, 92, 246, 0.35);
+  --status-purple-text: #d8b4fe;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.4), 0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -4px rgba(0, 0, 0, 0.3);
+  --shadow-card: 0 2px 8px -2px rgba(0, 0, 0, 0.35), 0 1px 4px -1px rgba(0, 0, 0, 0.25);
+  --shadow-subtle: var(--shadow-xs);
+
+  --ink: #a3e0d5;
+  --paper: #19263b;
+  --on-accent: #0b1220;
+  color-scheme: dark;
+}
+
+/* Base Body Styles */
+body {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  transition: background-color var(--transition-normal), color var(--transition-normal);
+}
+
+/* Universal Button Primitives */
+.btn-primary {
+  background-color: var(--primary-accent) !important;
+  color: #ffffff !important;
+  border-color: var(--primary-accent) !important;
+  box-shadow: var(--shadow-xs);
+
+  &:hover:not(:disabled) {
+    background-color: var(--primary-accent-hover) !important;
+    border-color: var(--primary-accent-hover) !important;
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+[data-theme="dark"] .btn-primary {
+  color: #0b1220 !important;
+  font-weight: 700;
+}
+
+.btn-outline {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+
+  &:hover:not(:disabled) {
+    background-color: var(--bg-surface-elevated);
+    color: var(--text-primary);
+    border-color: var(--border-input);
+  }
+}
+
+.icon-button {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--border-light);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+
+  &:hover {
+    background: var(--bg-surface-elevated);
+    color: var(--primary-accent);
+    border-color: var(--primary-accent-border);
+  }
+}
+
+/* Universal Status Badges */
+.badge-clean {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.badge-warning {
+  background-color: var(--status-warning-soft);
+  color: var(--status-warning-text);
+  border: 1px solid var(--status-warning-border);
+}
+
+.badge-info {
+  background-color: var(--status-info-soft);
+  color: var(--status-info-text);
+  border: 1px solid var(--status-info-border);
+}
+
+.badge-purple {
+  background-color: var(--status-purple-soft);
+  color: var(--status-purple-text);
+  border: 1px solid var(--status-purple-border);
+}
+
+.badge-success {
+  background-color: var(--status-success-soft);
+  color: var(--status-success-text);
+  border: 1px solid var(--status-success-border);
+}
+
+.badge-danger {
+  background-color: var(--status-danger-soft);
+  color: var(--status-danger-text);
+  border: 1px solid var(--status-danger-border);
+}
+
+.badge-neutral {
+  background-color: var(--bg-surface-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-light);
+}
+
+/* Focus and accessibility */
+:focus-visible {
+  outline: 2px solid var(--primary-accent) !important;
+  outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-micro: 0ms;
+    --motion-base: 0ms;
+    --motion-smooth: 0ms;
+    --motion-cinematic: 0ms;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-input);
+  border-radius: var(--radius-full);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}

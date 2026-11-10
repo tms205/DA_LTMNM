@@ -14,42 +14,44 @@ class LoanReminderControllerTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
-    public function test_admin_sees_readers_grouped_by_due_today_and_due_tomorrow(): void
+    public function test_admin_sees_readers_grouped_by_overdue_and_due_today(): void
     {
         $this->travelTo('2026-09-30 08:00:00');
         $admin = User::factory()->admin()->create();
         $dueTodayReader = User::factory()->docGia()->create(['name' => 'Độc giả đến hạn']);
-        $dueTomorrowReader = User::factory()->docGia()->create(['name' => 'Độc giả sắp đến hạn']);
+        $overdueReader = User::factory()->docGia()->create(['name' => 'Độc giả quá hạn']);
         $ignoredReader = User::factory()->docGia()->create(['name' => 'Độc giả chưa cần nhắc']);
         $dueTodayBook = Sach::factory()->create(['ten_sach' => 'Sách đến hạn hôm nay']);
+        $overdueBook = Sach::factory()->create(['ten_sach' => 'Sách quá hạn trả']);
         $dueTomorrowBook = Sach::factory()->create(['ten_sach' => 'Sách đến hạn ngày mai']);
-        $laterBook = Sach::factory()->create(['ten_sach' => 'Sách còn nhiều ngày']);
         $returnedBook = Sach::factory()->create(['ten_sach' => 'Sách đã trả']);
 
         PhieuMuon::factory()->for($dueTodayReader)->for($dueTodayBook, 'sach')->create([
             'ngay_tra_du_kien' => '2026-09-30',
         ]);
-        PhieuMuon::factory()->for($dueTomorrowReader)->for($dueTomorrowBook, 'sach')->create([
+        PhieuMuon::factory()->for($overdueReader)->for($overdueBook, 'sach')->create([
+            'ngay_tra_du_kien' => '2026-09-28',
+        ]);
+        PhieuMuon::factory()->for($ignoredReader)->for($dueTomorrowBook, 'sach')->create([
             'ngay_tra_du_kien' => '2026-10-01',
         ]);
-        PhieuMuon::factory()->for($ignoredReader)->for($laterBook, 'sach')->create([
-            'ngay_tra_du_kien' => '2026-10-02',
-        ]);
         PhieuMuon::factory()->for($dueTodayReader)->for($returnedBook, 'sach')->daTra()->create([
-            'ngay_tra_du_kien' => '2026-09-30',
+            'ngay_tra_du_kien' => '2026-09-29',
         ]);
 
         $response = $this->actingAs($admin)->get('/admin/nhac-han-tra');
 
         $response->assertOk()
-            ->assertSeeText('Sắp đến hạn ngày mai')
+            ->assertSeeText('Chọn tất cả độc giả quá hạn')
             ->assertSeeText('Đến hạn hôm nay')
             ->assertSeeText('Độc giả đến hạn')
             ->assertSeeText('Sách đến hạn hôm nay')
-            ->assertSeeText('Độc giả sắp đến hạn')
-            ->assertSeeText('Sách đến hạn ngày mai')
+            ->assertSeeText('Độc giả quá hạn')
+            ->assertSeeText('Sách quá hạn trả')
+            ->assertSeeText('Quá hạn 2 ngày')
+            ->assertDontSeeText('Sắp đến hạn ngày mai')
             ->assertDontSeeText('Độc giả chưa cần nhắc')
-            ->assertDontSeeText('Sách còn nhiều ngày')
+            ->assertDontSeeText('Sách đến hạn ngày mai')
             ->assertDontSeeText('Sách đã trả');
     }
 
@@ -69,29 +71,31 @@ class LoanReminderControllerTest extends TestCase
         $selectedReader = User::factory()->docGia()->create(['email' => 'selected@example.com']);
         $otherReader = User::factory()->docGia()->create(['email' => 'other@example.com']);
         $dueTodayBook = Sach::factory()->create(['ten_sach' => 'Sách hạn hôm nay']);
-        $dueTomorrowBook = Sach::factory()->create(['ten_sach' => 'Sách hạn ngày mai']);
 
         PhieuMuon::factory()->for($selectedReader)->for($dueTodayBook, 'sach')->create([
             'ngay_tra_du_kien' => '2026-09-30',
         ]);
-        PhieuMuon::factory()->for($selectedReader)->for($dueTomorrowBook, 'sach')->create([
-            'ngay_tra_du_kien' => '2026-10-01',
+        PhieuMuon::factory()->for($selectedReader)->quaHan()->create();
+        PhieuMuon::factory()->for($selectedReader)->create([
+            'trang_thai' => PhieuMuon::ChoXacNhanTra,
+            'ngay_tra_du_kien' => '2026-09-27',
         ]);
-        PhieuMuon::factory()->for($otherReader)->create([
-            'ngay_tra_du_kien' => '2026-09-30',
-        ]);
+        PhieuMuon::factory()->for($otherReader)->quaHan()->create();
+        $futureReader = User::factory()->docGia()->create();
+        PhieuMuon::factory()->for($futureReader)->create(['ngay_tra_du_kien' => '2026-10-01']);
         Mail::fake();
 
         $response = $this->actingAs($admin)->post('/admin/nhac-han-tra/gui', [
-            'user_ids' => [$selectedReader->id],
+            'user_ids' => [$selectedReader->id, $selectedReader->id, $futureReader->id],
         ]);
 
         $response->assertRedirect('/admin/nhac-han-tra')
             ->assertSessionHas('success');
+        Mail::assertSent(LoanDueReminderMail::class, 1);
         Mail::assertSent(LoanDueReminderMail::class, function (LoanDueReminderMail $mail) use ($selectedReader): bool {
             return $mail->hasTo($selectedReader->email)
                 && $mail->dueTodayLoans->count() === 1
-                && $mail->dueTomorrowLoans->count() === 1;
+                && $mail->overdueLoans->count() === 2;
         });
     }
 

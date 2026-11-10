@@ -17,11 +17,12 @@ class CatalogController extends Controller
             $keyword = \Normalizer::normalize($keyword, \Normalizer::FORM_C) ?: $keyword;
         }
         $theLoaiId = $request->integer('the_loai_id');
+        $selectingBooks = $request->routeIs('user.borrow.index');
 
         $saches = Sach::query()
             ->with(['theLoai', 'tacGias'])
             ->withCount([
-                'phieuMuons as dang_muon_count' => fn ($query) => $query->whereIn('trang_thai', ['dang_muon', 'qua_han']),
+                'phieuMuons as dang_muon_count' => fn ($query) => $query->dangGiu(),
             ])
             ->timKiem($keyword)
             ->when($theLoaiId > 0, fn ($query) => $query->where('the_loai_id', $theLoaiId))
@@ -32,20 +33,20 @@ class CatalogController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'html' => view('catalog.partials.book-grid', compact('saches'))->render(),
+                'html' => view('catalog.partials.book-grid', compact('saches', 'selectingBooks'))->render(),
                 'total' => $saches->total(),
             ]);
         }
 
         $theLoais = TheLoai::query()->orderBy('ten_the_loai')->get();
 
-        return view('catalog.index', compact('saches', 'theLoais', 'keyword', 'theLoaiId'));
+        return view('catalog.index', compact('saches', 'theLoais', 'keyword', 'theLoaiId', 'selectingBooks'));
     }
 
     public function show(Sach $sach): View
     {
         $sach->load(['theLoai', 'tacGias'])->loadCount([
-            'phieuMuons as dang_muon_count' => fn ($query) => $query->whereIn('trang_thai', ['dang_muon', 'qua_han']),
+            'phieuMuons as dang_muon_count' => fn ($query) => $query->dangGiu(),
         ]);
 
         return view('catalog.show', compact('sach'));

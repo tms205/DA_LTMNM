@@ -8,7 +8,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 #[Signature('loans:send-due-reminders')]
-#[Description('Gửi email nhắc hạn trả cho độc giả có sách đến hạn hôm nay hoặc ngày mai')]
+#[Description('Gửi email nhắc hạn trả cho độc giả có sách đến hạn hôm nay hoặc đã quá hạn')]
 class SendLoanDueReminders extends Command
 {
     /**

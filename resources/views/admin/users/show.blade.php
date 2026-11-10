@@ -237,10 +237,10 @@
                                                             {{ $pm->sach->ten_sach ?? 'Không xác định' }}
                                                         </a>
                                                     </td>
-                                                    <td>{{ $pm->ngay_muon->format('d/m/Y') }}</td>
+                                                    <td>{{ $pm->ngay_muon?->format('d/m/Y') ?? '—' }}</td>
                                                     <td>
                                                         <span class="{{ $pm->trangThaiHienThi() === 'qua_han' ? 'text-danger fw-bold' : '' }}">
-                                                            {{ $pm->ngay_tra_du_kien->format('d/m/Y') }}
+                                                            {{ $pm->ngay_tra_du_kien?->format('d/m/Y') ?? '—' }}
                                                         </span>
                                                     </td>
                                                     <td>

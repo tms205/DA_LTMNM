@@ -5,16 +5,15 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PhieuMuonRequest;
 use App\Models\PhieuMuon;
-use App\Models\PhieuPhat;
 use App\Models\Sach;
 use App\Models\User;
+use App\Services\LoanWorkflow;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PhieuMuonController extends Controller
@@ -36,7 +35,13 @@ class PhieuMuonController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        return view('admin.phieu-muons.index', compact('phieuMuons', 'keyword', 'trangThai'));
+        $queueCounts = PhieuMuon::query()
+            ->whereIn('trang_thai', [PhieuMuon::ChoDuyet, PhieuMuon::ChoXacNhanTra])
+            ->selectRaw('trang_thai, count(*) as total')
+            ->groupBy('trang_thai')
+            ->pluck('total', 'trang_thai');
+
+        return view('admin.phieu-muons.index', compact('phieuMuons', 'keyword', 'trangThai', 'queueCounts'));
     }
 
     public function export(Request $request): StreamedResponse
@@ -74,14 +79,10 @@ class PhieuMuonController extends Controller
                         $this->safeCsvValue($phieuMuon->user->name),
                         $this->safeCsvValue($phieuMuon->user->email),
                         $this->safeCsvValue($phieuMuon->sach->ten_sach),
-                        $phieuMuon->ngay_muon->format('d/m/Y'),
-                        $phieuMuon->ngay_tra_du_kien->format('d/m/Y'),
+                        $phieuMuon->ngay_muon?->format('d/m/Y') ?? '',
+                        $phieuMuon->ngay_tra_du_kien?->format('d/m/Y') ?? '',
                         $phieuMuon->ngay_tra_thuc_te?->format('d/m/Y') ?? '',
-                        match ($phieuMuon->trangThaiHienThi()) {
-                            'da_tra' => 'Đã trả',
-                            'qua_han' => 'Quá hạn',
-                            default => 'Đang mượn',
-                        },
+                        $phieuMuon->nhanTrangThai(),
                         $this->safeCsvValue($phieuMuon->ghi_chu ?? ''),
                     ], ',', '"', '\\', "\r\n");
                 });
@@ -98,7 +99,7 @@ class PhieuMuonController extends Controller
         $users = User::query()->where('role', 'user')->orderBy('name')->get();
         $saches = Sach::query()
             ->withCount([
-                'phieuMuons as dang_muon_count' => fn ($query) => $query->whereIn('trang_thai', ['dang_muon', 'qua_han']),
+                'phieuMuons as dang_muon_count' => fn ($query) => $query->dangGiu(),
             ])
             ->orderBy('ten_sach')
             ->get();
@@ -109,28 +110,15 @@ class PhieuMuonController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(PhieuMuonRequest $request): RedirectResponse
+    public function store(PhieuMuonRequest $request, LoanWorkflow $workflow): RedirectResponse
     {
         $data = $request->validated();
 
-        $phieuMuon = DB::transaction(function () use ($data): PhieuMuon {
-            $user = User::query()->lockForUpdate()->findOrFail($data['user_id']);
-            $lyLich = $user->danhGiaLyLich();
-
-            if (! $lyLich['co_the_muon']) {
-                throw ValidationException::withMessages([
-                    'user_id' => $lyLich['ly_do_khong_the_muon'],
-                ]);
-            }
-
+        $phieuMuon = DB::transaction(function () use ($data, $workflow): PhieuMuon {
             $sach = Sach::query()->lockForUpdate()->findOrFail($data['sach_id']);
-            $dangMuon = $sach->phieuMuonsDangMuon()->count();
-
-            if ($dangMuon >= $sach->so_luong) {
-                throw ValidationException::withMessages([
-                    'sach_id' => 'Sách này hiện đã được mượn hết.',
-                ]);
-            }
+            $user = User::query()->lockForUpdate()->findOrFail($data['user_id']);
+            $workflow->ensureReaderMayBorrow($user);
+            $workflow->ensureBookAvailable($sach);
 
             return PhieuMuon::query()->create([
                 'user_id' => $data['user_id'],
@@ -141,7 +129,7 @@ class PhieuMuonController extends Controller
                 'trang_thai' => 'dang_muon',
                 'ghi_chu' => $data['ghi_chu'] ?? null,
             ]);
-        });
+        }, attempts: 3);
 
         return redirect()->route('admin.phieu-muons.show', $phieuMuon)
             ->with('success', 'Đã lập phiếu mượn thành công.');
@@ -162,10 +150,12 @@ class PhieuMuonController extends Controller
      */
     public function edit(PhieuMuon $phieuMuon): View
     {
+        abort_unless($phieuMuon->coTheSuaTaiQuay(), 409);
+
         $users = User::query()->where('role', 'user')->orderBy('name')->get();
         $saches = Sach::query()
             ->withCount([
-                'phieuMuons as dang_muon_count' => fn ($query) => $query->whereIn('trang_thai', ['dang_muon', 'qua_han']),
+                'phieuMuons as dang_muon_count' => fn ($query) => $query->dangGiu(),
             ])
             ->orderBy('ten_sach')
             ->get();
@@ -176,98 +166,107 @@ class PhieuMuonController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(PhieuMuonRequest $request, PhieuMuon $phieuMuon): RedirectResponse
+    public function update(PhieuMuonRequest $request, PhieuMuon $phieuMuon, LoanWorkflow $workflow): RedirectResponse
     {
+        abort_unless($phieuMuon->coTheSuaTaiQuay(), 409);
         $data = $request->validated();
 
-        DB::transaction(function () use ($data, $phieuMuon): void {
-            $sach = Sach::query()->lockForUpdate()->findOrFail($data['sach_id']);
-            $trangThai = $data['trang_thai'] ?? $phieuMuon->trang_thai;
+        DB::transaction(function () use ($data, $phieuMuon, $workflow): void {
+            $books = Sach::query()->whereKey([$phieuMuon->sach_id, $data['sach_id']])
+                ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $book = $books->get((int) $data['sach_id']);
+            abort_unless($book, 404);
 
-            if ($trangThai !== 'da_tra') {
-                $dangMuon = $sach->phieuMuonsDangMuon()
-                    ->where('phieu_muons.id', '!=', $phieuMuon->id)
-                    ->count();
+            $reader = User::query()->lockForUpdate()->findOrFail($data['user_id']);
+            $loan = PhieuMuon::query()->lockForUpdate()->findOrFail($phieuMuon->id);
+            abort_unless(
+                $loan->coTheSuaTaiQuay() && $loan->sach_id === $phieuMuon->sach_id && $loan->user_id === $phieuMuon->user_id,
+                409,
+            );
 
-                if ($dangMuon >= $sach->so_luong) {
-                    throw ValidationException::withMessages([
-                        'sach_id' => 'Sách này hiện đã được mượn hết.',
-                    ]);
-                }
-
-                $trangThai = Carbon::parse($data['ngay_tra_du_kien'])->isBefore(today())
-                    ? 'qua_han'
-                    : 'dang_muon';
-                $data['ngay_tra_thuc_te'] = null;
+            if (($data['trang_thai'] ?? null) === PhieuMuon::DaTra) {
+                $data['ngay_tra_thuc_te'] ??= today()->toDateString();
             } else {
-                $data['ngay_tra_thuc_te'] = $data['ngay_tra_thuc_te'] ?? today()->toDateString();
-            }
-
-            $data['trang_thai'] = $trangThai;
-            $phieuMuon->update($data);
-
-            if ($trangThai === 'da_tra' && ! empty($data['ngay_tra_thuc_te'])) {
-                $ngayTraThucTe = Carbon::parse($data['ngay_tra_thuc_te']);
-                if ($phieuMuon->ngay_tra_du_kien && $ngayTraThucTe->isAfter($phieuMuon->ngay_tra_du_kien)) {
-                    $phieuPhat = $phieuMuon->kiemTraVaTaoPhieuPhat($ngayTraThucTe);
-                    if ($phieuPhat && $phieuPhat->so_ngay_qua_han > PhieuPhat::MOC_NGAY_CAM_MUON) {
-                        $phieuMuon->user->update([
-                            'khoa_muon_sach' => true,
-                            'ly_do_khoa' => "Tự động cấm mượn: Trả sách trễ {$phieuPhat->so_ngay_qua_han} ngày (vượt quá 20 ngày quy định).",
-                        ]);
-                    }
+                if ($loan->user_id !== $reader->id) {
+                    $workflow->ensureReaderMayBorrow($reader);
                 }
+
+                $workflow->ensureBookAvailable($book, $loan->id);
+                $data['trang_thai'] = Carbon::parse($data['ngay_tra_du_kien'])->isBefore(today())
+                    ? PhieuMuon::QuaHan
+                    : PhieuMuon::DangMuon;
+                $data['ngay_tra_thuc_te'] = null;
             }
-        });
+
+            $loan->setRelation('sach', $book)->setRelation('user', $reader);
+            $loan->update($data);
+
+            if ($loan->trang_thai === PhieuMuon::DaTra) {
+                $workflow->applyLateReturn($loan);
+            }
+        }, attempts: 3);
 
         return redirect()->route('admin.phieu-muons.show', $phieuMuon)
             ->with('success', 'Đã cập nhật phiếu mượn thành công.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(PhieuMuon $phieuMuon): RedirectResponse
     {
-        $phieuMuon->delete();
+        $deleted = PhieuMuon::query()->whereKey($phieuMuon->id)
+            ->where('yeu_cau_truc_tuyen', false)
+            ->whereIn('trang_thai', PhieuMuon::BorrowedStatuses)
+            ->doesntHave('phieuPhat')
+            ->delete();
+
+        abort_unless($deleted, 409);
 
         return redirect()->route('admin.phieu-muons.index')
             ->with('success', 'Đã xóa phiếu mượn thành công.');
     }
 
-    public function traSach(PhieuMuon $phieuMuon): RedirectResponse
+    public function approve(PhieuMuon $phieuMuon, LoanWorkflow $workflow): RedirectResponse
     {
-        if ($phieuMuon->trang_thai === 'da_tra') {
-            return back()->with('info', 'Phiếu mượn này đã được trả trước đó.');
-        }
+        $workflow->approve($phieuMuon);
 
-        $today = today();
-        $isQuaHan = $phieuMuon->ngay_tra_du_kien && Carbon::parse($phieuMuon->ngay_tra_du_kien)->isBefore($today);
+        return back()->with('success', 'Đã duyệt mượn và gửi thông báo cho độc giả.');
+    }
 
-        $phieuMuon->update([
-            'trang_thai' => 'da_tra',
-            'ngay_tra_thuc_te' => $today->toDateString(),
+    public function reject(Request $request, PhieuMuon $phieuMuon, LoanWorkflow $workflow): RedirectResponse
+    {
+        $data = $request->validate([
+            'ly_do_tu_choi' => ['required', 'string', 'max:500'],
+        ], [
+            'ly_do_tu_choi.required' => 'Hãy nhập lý do từ chối để thông báo cho độc giả.',
         ]);
 
-        $message = 'Đã xác nhận trả sách thành công.';
+        $workflow->reject($phieuMuon, $data['ly_do_tu_choi']);
 
-        if ($isQuaHan) {
-            $phieuPhat = $phieuMuon->kiemTraVaTaoPhieuPhat(Carbon::parse($today));
-            if ($phieuPhat) {
-                $tienPhatFmt = number_format($phieuPhat->tong_tien_phat, 0, ',', '.').' VNĐ';
-                $message .= " Sách trả chậm {$phieuPhat->so_ngay_qua_han} ngày. Đã phát sinh phiếu phạt: {$tienPhatFmt}.";
+        return back()->with('success', 'Đã từ chối và gửi thông báo cho độc giả.');
+    }
 
-                if ($phieuPhat->so_ngay_qua_han > PhieuPhat::MOC_NGAY_CAM_MUON) {
-                    $phieuMuon->user->update([
-                        'khoa_muon_sach' => true,
-                        'ly_do_khoa' => "Tự động cấm mượn: Trả sách trễ {$phieuPhat->so_ngay_qua_han} ngày (vượt quá 20 ngày quy định).",
-                    ]);
-                    $message .= ' Độc giả đã bị chuyển sang diện CẤM MƯỢN do trả trễ quá 20 ngày.';
-                }
-            }
+    public function traSach(PhieuMuon $phieuMuon, LoanWorkflow $workflow): RedirectResponse
+    {
+        $fine = $workflow->confirmReturn($phieuMuon);
+        $message = 'Đã xác nhận trả sách và gửi thông báo cho độc giả.';
+
+        if ($fine) {
+            $message .= ' Phát sinh phiếu phạt: '.number_format($fine->tong_tien_phat, 0, ',', '.').' VNĐ.';
         }
 
         return back()->with('success', $message);
+    }
+
+    public function rejectReturn(Request $request, PhieuMuon $phieuMuon, LoanWorkflow $workflow): RedirectResponse
+    {
+        $data = $request->validate([
+            'ly_do_tu_choi_tra' => ['required', 'string', 'max:500'],
+        ], [
+            'ly_do_tu_choi_tra.required' => 'Hãy nhập lý do từ chối yêu cầu trả sách.',
+        ]);
+
+        $workflow->rejectReturn($phieuMuon, $data['ly_do_tu_choi_tra']);
+
+        return back()->with('success', 'Đã từ chối yêu cầu trả và gửi thông báo cho độc giả.');
     }
 
     private function filteredQuery(string $keyword, string $trangThai): Builder
@@ -307,15 +306,7 @@ class PhieuMuonController extends Controller
                     }
                 });
             })
-            ->when($trangThai === 'da_tra', fn (Builder $query) => $query->where('trang_thai', 'da_tra'))
-            ->when($trangThai === 'dang_muon', function (Builder $query): void {
-                $query->where('trang_thai', '!=', 'da_tra')
-                    ->whereDate('ngay_tra_du_kien', '>=', today());
-            })
-            ->when($trangThai === 'qua_han', function (Builder $query): void {
-                $query->where('trang_thai', '!=', 'da_tra')
-                    ->whereDate('ngay_tra_du_kien', '<', today());
-            });
+            ->locTrangThai($trangThai);
     }
 
     private function safeCsvValue(string $value): string

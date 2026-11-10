@@ -24,10 +24,12 @@
             </div>
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('admin.phieu-muons.edit', $phieuMuon) }}" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-pencil me-1"></i> Chỉnh sửa
-            </a>
-            @if ($phieuMuon->trang_thai !== 'da_tra')
+            @if ($phieuMuon->coTheSuaTaiQuay())
+                <a href="{{ route('admin.phieu-muons.edit', $phieuMuon) }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-pencil me-1"></i> Chỉnh sửa
+                </a>
+            @endif
+            @if ($phieuMuon->coTheXacNhanTra())
                 <form action="{{ route('admin.phieu-muons.tra-sach', $phieuMuon) }}" method="POST" class="d-inline">
                     @csrf
                     @method('PATCH')
@@ -38,6 +40,51 @@
             @endif
         </div>
     </div>
+
+    @if ($phieuMuon->trang_thai === 'cho_duyet')
+        <section class="workspace-panel review-panel mb-4">
+            <div>
+                <h2 class="h6 mb-1">Xử lý yêu cầu mượn</h2>
+                <p class="text-secondary mb-0">Ngày mượn và hạn trả được tính khi duyệt. Độc giả sẽ nhận thông báo kết quả.</p>
+            </div>
+            <form action="{{ route('admin.phieu-muons.approve', $phieuMuon) }}" method="POST">
+                @csrf
+                @method('PATCH')
+                <button type="submit" class="btn btn-primary" data-confirm="Duyệt yêu cầu mượn sách này?"><i class="bi bi-check2 me-1" aria-hidden="true"></i> Duyệt mượn</button>
+            </form>
+            <details @if($errors->has('ly_do_tu_choi')) open @endif>
+                <summary>Từ chối yêu cầu</summary>
+                <form action="{{ route('admin.phieu-muons.reject', $phieuMuon) }}" method="POST" class="mt-3">
+                    @csrf
+                    @method('PATCH')
+                    <label for="ly_do_tu_choi" class="form-label">Lý do từ chối</label>
+                    <textarea id="ly_do_tu_choi" name="ly_do_tu_choi" rows="2" maxlength="500" required class="form-control @error('ly_do_tu_choi') is-invalid @enderror">{{ old('ly_do_tu_choi') }}</textarea>
+                    @error('ly_do_tu_choi') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    <button type="submit" class="btn btn-outline-danger mt-2">Gửi quyết định từ chối</button>
+                </form>
+            </details>
+        </section>
+    @elseif ($phieuMuon->trang_thai === 'cho_xac_nhan_tra')
+        <section class="workspace-panel review-panel mb-4">
+            <div>
+                <h2 class="h6 mb-1">Xử lý yêu cầu trả sách</h2>
+                <p class="text-secondary mb-0">Chỉ xác nhận sau khi đã nhận và kiểm tra sách tại quầy.</p>
+            </div>
+            <details @if($errors->has('ly_do_tu_choi_tra')) open @endif>
+                <summary>Từ chối yêu cầu trả</summary>
+                <form action="{{ route('admin.phieu-muons.reject-return', $phieuMuon) }}" method="POST" class="mt-3">
+                    @csrf
+                    @method('PATCH')
+                    <label for="ly_do_tu_choi_tra" class="form-label">Lý do từ chối</label>
+                    <textarea id="ly_do_tu_choi_tra" name="ly_do_tu_choi_tra" rows="2" maxlength="500" required class="form-control @error('ly_do_tu_choi_tra') is-invalid @enderror">{{ old('ly_do_tu_choi_tra') }}</textarea>
+                    @error('ly_do_tu_choi_tra') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    <button type="submit" class="btn btn-outline-danger mt-2">Gửi quyết định từ chối</button>
+                </form>
+            </details>
+        </section>
+    @elseif ($phieuMuon->ly_do_tu_choi)
+        <div class="alert alert-warning"><strong>Lý do từ chối</strong><br>{{ $phieuMuon->ly_do_tu_choi }}</div>
+    @endif
 
     <!-- Content Grid -->
     <div class="row g-4 mb-4">
@@ -61,14 +108,14 @@
                         <dt class="col-sm-4 text-muted small fw-semibold">Ngày mượn</dt>
                         <dd class="col-sm-8 mb-0">
                             <span class="badge badge-subtle-neutral text-dark font-monospace">
-                                {{ $phieuMuon->ngay_muon->format('d/m/Y') }}
+                                {{ $phieuMuon->ngay_muon?->format('d/m/Y') ?? '—' }}
                             </span>
                         </dd>
 
                         <dt class="col-sm-4 text-muted small fw-semibold">Hạn trả dự kiến</dt>
                         <dd class="col-sm-8 mb-0">
                             <span class="badge {{ $phieuMuon->trangThaiHienThi() === 'qua_han' ? 'badge-subtle-danger' : 'badge-subtle-primary' }} font-monospace">
-                                {{ $phieuMuon->ngay_tra_du_kien->format('d/m/Y') }}
+                                {{ $phieuMuon->ngay_tra_du_kien?->format('d/m/Y') ?? '—' }}
                             </span>
                         </dd>
 
@@ -138,6 +185,7 @@
             <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
         </a>
 
+        @if ($phieuMuon->coTheSuaTaiQuay())
         <form action="{{ route('admin.phieu-muons.destroy', $phieuMuon) }}" method="POST">
             @csrf
             @method('DELETE')
@@ -145,6 +193,7 @@
                 <i class="bi bi-trash3 me-1"></i> Xóa phiếu mượn
             </button>
         </form>
+        @endif
     </div>
 </div>
 @endsection

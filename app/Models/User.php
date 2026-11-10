@@ -82,10 +82,10 @@ class User extends Authenticatable
     public function danhGiaLyLich(): array
     {
         $tongMuon = $this->phieuMuons()->count();
-        $dangGiu = $this->phieuMuons()->whereIn('trang_thai', ['dang_muon', 'qua_han'])->count();
+        $dangGiu = $this->phieuMuons()->dangGiu()->count();
 
         $activeOverdueLoans = $this->phieuMuons()
-            ->where('trang_thai', '!=', 'da_tra')
+            ->dangGiu()
             ->whereDate('ngay_tra_du_kien', '<', today())
             ->get();
         $quaHan = $activeOverdueLoans->count();
@@ -120,7 +120,7 @@ class User extends Authenticatable
             return [
                 'muc_do' => 'cam_muon',
                 'ten_muc_do' => 'Cấm mượn (Quá hạn > 20 ngày)',
-                'nhan_hien_thi' => '⛔ Cấm mượn',
+                'nhan_hien_thi' => 'Cấm mượn',
                 'badge_class' => 'danger',
                 'icon' => 'bi-slash-circle-fill',
                 'mo_ta' => 'Tài khoản bị cấm mượn sách do vi phạm quá hạn trên 20 ngày hoặc bị khóa quyền.',
@@ -147,7 +147,7 @@ class User extends Authenticatable
             return [
                 'muc_do' => 'vi_pham',
                 'ten_muc_do' => 'Vi phạm (Quá hạn ≥ 5 ngày / Nợ phạt)',
-                'nhan_hien_thi' => '🔴 Vi phạm',
+                'nhan_hien_thi' => 'Vi phạm',
                 'badge_class' => 'danger',
                 'icon' => 'bi-exclamation-octagon-fill',
                 'mo_ta' => 'Đang giữ sách quá hạn từ 5 - 20 ngày hoặc còn nợ tiền phạt.',
@@ -168,7 +168,7 @@ class User extends Authenticatable
             return [
                 'muc_do' => 'canh_bao',
                 'ten_muc_do' => 'Cần chú ý (Trễ 1-4 ngày / Nhắc nhở)',
-                'nhan_hien_thi' => '🟡 Cần chú ý',
+                'nhan_hien_thi' => 'Cần chú ý',
                 'badge_class' => 'warning',
                 'icon' => 'bi-exclamation-triangle-fill',
                 'mo_ta' => $moTa,
@@ -183,7 +183,7 @@ class User extends Authenticatable
             return [
                 'muc_do' => 'uy_tin',
                 'ten_muc_do' => 'Uy tín cao (Trả sớm ≥ 3 lần)',
-                'nhan_hien_thi' => '🌟 Uy tín cao',
+                'nhan_hien_thi' => 'Uy tín cao',
                 'badge_class' => 'success',
                 'icon' => 'bi-star-fill',
                 'mo_ta' => "Độc giả gương mẫu với {$soLanTraSom} lần trả sách sớm hơn hạn quy định, không vi phạm.",
@@ -197,7 +197,7 @@ class User extends Authenticatable
         return [
             'muc_do' => 'binh_thuong',
             'ten_muc_do' => 'Bình thường (Đủ điều kiện)',
-            'nhan_hien_thi' => '🟢 Bình thường',
+            'nhan_hien_thi' => 'Bình thường',
             'badge_class' => 'info',
             'icon' => 'bi-shield-check',
             'mo_ta' => 'Lịch sử mượn trả đúng hạn hoặc độc giả mới, đủ điều kiện mượn sách.',

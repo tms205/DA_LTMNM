@@ -24,7 +24,7 @@
             <a href="{{ route('admin.users.index') }}" class="text-decoration-none">
                 <div class="stat-card">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <div class="stat-icon-wrapper" style="background-color: #e6f7f4; color: #1abb9c; width: 2.35rem; height: 2.35rem; font-size: 1.1rem;">
+                        <div class="stat-icon-wrapper stat-icon-sm stat-icon-primary">
                             <i class="bi bi-people-fill"></i>
                         </div>
                     </div>
@@ -37,12 +37,12 @@
             <a href="{{ route('admin.users.index', ['muc_do' => 'uy_tin']) }}" class="text-decoration-none">
                 <div class="stat-card border-start border-success border-3">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <div class="stat-icon-wrapper" style="background-color: #ecfdf5; color: #059669; width: 2.35rem; height: 2.35rem; font-size: 1.1rem;">
+                        <div class="stat-icon-wrapper stat-icon-sm stat-icon-success">
                             <i class="bi bi-star-fill"></i>
                         </div>
                     </div>
                     <div class="stat-value text-success">{{ $stats['uy_tin'] }}</div>
-                    <div class="stat-label text-truncate">🌟 Uy tín cao</div>
+                    <div class="stat-label text-truncate">Uy tín cao</div>
                 </div>
             </a>
         </div>
@@ -50,12 +50,12 @@
             <a href="{{ route('admin.users.index', ['muc_do' => 'binh_thuong']) }}" class="text-decoration-none">
                 <div class="stat-card border-start border-info border-3">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <div class="stat-icon-wrapper" style="background-color: #f0f9ff; color: #0284c7; width: 2.35rem; height: 2.35rem; font-size: 1.1rem;">
+                        <div class="stat-icon-wrapper stat-icon-sm stat-icon-info">
                             <i class="bi bi-shield-check"></i>
                         </div>
                     </div>
                     <div class="stat-value text-info">{{ $stats['binh_thuong'] }}</div>
-                    <div class="stat-label text-truncate">🟢 Bình thường</div>
+                    <div class="stat-label text-truncate">Bình thường</div>
                 </div>
             </a>
         </div>
@@ -63,12 +63,12 @@
             <a href="{{ route('admin.users.index', ['muc_do' => 'canh_bao']) }}" class="text-decoration-none">
                 <div class="stat-card border-start border-warning border-3">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <div class="stat-icon-wrapper" style="background-color: #fffbeb; color: #d97706; width: 2.35rem; height: 2.35rem; font-size: 1.1rem;">
+                        <div class="stat-icon-wrapper stat-icon-sm stat-icon-warning">
                             <i class="bi bi-exclamation-triangle-fill"></i>
                         </div>
                     </div>
                     <div class="stat-value text-warning-emphasis">{{ $stats['canh_bao'] }}</div>
-                    <div class="stat-label text-truncate">🟡 Cần chú ý</div>
+                    <div class="stat-label text-truncate">Cần chú ý</div>
                 </div>
             </a>
         </div>
@@ -76,12 +76,12 @@
             <a href="{{ route('admin.users.index', ['muc_do' => 'vi_pham']) }}" class="text-decoration-none">
                 <div class="stat-card border-start border-danger border-3">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <div class="stat-icon-wrapper" style="background-color: #fef2f2; color: #dc2626; width: 2.35rem; height: 2.35rem; font-size: 1.1rem;">
+                        <div class="stat-icon-wrapper stat-icon-sm stat-icon-danger">
                             <i class="bi bi-exclamation-octagon-fill"></i>
                         </div>
                     </div>
                     <div class="stat-value text-danger">{{ $stats['vi_pham'] }}</div>
-                    <div class="stat-label text-truncate">🔴 Vi phạm</div>
+                    <div class="stat-label text-truncate">Vi phạm</div>
                 </div>
             </a>
         </div>
@@ -89,12 +89,12 @@
             <a href="{{ route('admin.users.index', ['muc_do' => 'cam_muon']) }}" class="text-decoration-none">
                 <div class="stat-card border-start border-dark border-3">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <div class="stat-icon-wrapper" style="background-color: #f3f4f6; color: #374151; width: 2.35rem; height: 2.35rem; font-size: 1.1rem;">
+                        <div class="stat-icon-wrapper stat-icon-sm stat-icon-neutral">
                             <i class="bi bi-slash-circle-fill"></i>
                         </div>
                     </div>
                     <div class="stat-value text-dark">{{ $stats['cam_muon'] }}</div>
-                    <div class="stat-label text-truncate">⛔ Khóa mượn</div>
+                    <div class="stat-label text-truncate">Khóa mượn</div>
                 </div>
             </a>
         </div>
@@ -113,11 +113,11 @@
                 <div class="col-md-3">
                     <select name="muc_do" class="form-select">
                         <option value="">Tất cả mức độ lý lịch</option>
-                        <option value="uy_tin" @selected($mucDo === 'uy_tin')>🌟 Uy tín cao (Trong sạch)</option>
-                        <option value="binh_thuong" @selected($mucDo === 'binh_thuong')>🟢 Bình thường (Đủ điều kiện)</option>
-                        <option value="canh_bao" @selected($mucDo === 'canh_bao')>🟡 Cần chú ý (Nhắc nhở nhẹ)</option>
-                        <option value="vi_pham" @selected($mucDo === 'vi_pham')>🔴 Vi phạm (Quá hạn/Nợ phạt)</option>
-                        <option value="cam_muon" @selected($mucDo === 'cam_muon')>⛔ Bị khóa quyền mượn</option>
+                        <option value="uy_tin" @selected($mucDo === 'uy_tin')>Uy tín cao (Trong sạch)</option>
+                        <option value="binh_thuong" @selected($mucDo === 'binh_thuong')>Bình thường (Đủ điều kiện)</option>
+                        <option value="canh_bao" @selected($mucDo === 'canh_bao')>Cần chú ý (Nhắc nhở nhẹ)</option>
+                        <option value="vi_pham" @selected($mucDo === 'vi_pham')>Vi phạm (Quá hạn/Nợ phạt)</option>
+                        <option value="cam_muon" @selected($mucDo === 'cam_muon')>Bị khóa quyền mượn</option>
                     </select>
                 </div>
                 <div class="col-md-2 d-grid">

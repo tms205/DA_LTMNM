@@ -11,19 +11,28 @@
                 <i class="bi bi-arrow-left-right me-1"></i> Nghiệp vụ lưu thông
             </div>
             <h1 class="page-heading h3 mb-1">Phiếu mượn – trả sách</h1>
-            <p class="text-muted small mb-0">Theo dõi tiến độ lưu thông sách, hạn trả và xác nhận hoàn trả sách của độc giả.</p>
+            <p class="text-muted small mb-0">Duyệt yêu cầu mới, theo dõi sách đang mượn và xác nhận sách đã về quầy.</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
             <a href="{{ route('admin.phieu-muons.export', ['q' => $keyword, 'trang_thai' => $trangThai]) }}" class="btn btn-outline-success">
                 <i class="bi bi-file-earmark-spreadsheet me-1"></i> Xuất CSV
             </a>
             <a href="{{ route('admin.phieu-muons.create') }}" class="btn btn-primary shadow-sm">
-                <i class="bi bi-plus-lg me-1"></i> Lập phiếu mượn mới
+                <i class="bi bi-plus-lg me-1"></i> Lập phiếu tại quầy
             </a>
         </div>
     </div>
 
-    <!-- Filter Card (Gentelella Toolbox) -->
+    <nav class="loan-queue" aria-label="Hàng chờ mượn và trả">
+        @foreach (['' => 'Tất cả phiếu', 'cho_duyet' => 'Chờ duyệt mượn', 'cho_xac_nhan_tra' => 'Chờ xác nhận trả'] as $status => $label)
+            <a href="{{ route('admin.phieu-muons.index', array_filter(['trang_thai' => $status, 'q' => $keyword], fn ($value) => $value !== '')) }}"
+               @if ($trangThai === $status) aria-current="page" @endif>
+                {{ $label }}
+                @if ($status !== '') <span>{{ $queueCounts[$status] ?? 0 }}</span> @endif
+            </a>
+        @endforeach
+    </nav>
+
     <div class="card mb-4">
         <div class="card-body p-3 p-md-4">
             <form method="GET" action="{{ route('admin.phieu-muons.index') }}" class="row g-2 align-items-center">
@@ -34,11 +43,11 @@
                     </div>
                 </div>
                 <div class="col-md-3">
-                    <select name="trang_thai" class="form-select">
+                    <select name="trang_thai" class="form-select" aria-label="Trạng thái phiếu">
                         <option value="">Tất cả trạng thái</option>
-                        <option value="dang_muon" @selected($trangThai === 'dang_muon')>Đang mượn</option>
-                        <option value="qua_han" @selected($trangThai === 'qua_han')>Quá hạn</option>
-                        <option value="da_tra" @selected($trangThai === 'da_tra')>Đã trả</option>
+                        @foreach (\App\Models\PhieuMuon::cacTrangThai() as $status => $label)
+                            <option value="{{ $status }}" @selected($trangThai === $status)>{{ $label }}</option>
+                        @endforeach
                     </select>
                 </div>
                 <div class="col-md-2 d-grid">
@@ -106,26 +115,23 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td><span class="small text-secondary">{{ $phieuMuon->ngay_muon->format('d/m/Y') }}</span></td>
+                                <td><span class="small text-secondary">{{ $phieuMuon->ngay_muon?->format('d/m/Y') ?? '—' }}</span></td>
                                 <td>
                                     <span class="small fw-semibold {{ $phieuMuon->trangThaiHienThi() === 'qua_han' ? 'text-danger' : 'text-secondary' }}">
-                                        {{ $phieuMuon->ngay_tra_du_kien->format('d/m/Y') }}
+                                        {{ $phieuMuon->ngay_tra_du_kien?->format('d/m/Y') ?? '—' }}
                                     </span>
                                 </td>
                                 <td><x-loan-status :phieu-muon="$phieuMuon" /></td>
                                 <td class="text-end text-nowrap">
-                                    <a href="{{ route('admin.phieu-muons.show', $phieuMuon) }}" class="btn btn-sm btn-outline-primary" title="Xem chi tiết">
-                                        <i class="bi bi-eye"></i> Xem
+                                    <a href="{{ route('admin.phieu-muons.show', $phieuMuon) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye" aria-hidden="true"></i> {{ $phieuMuon->trang_thai === 'cho_duyet' ? 'Xử lý yêu cầu' : 'Xem' }}
                                     </a>
-                                    <a href="{{ route('admin.phieu-muons.edit', $phieuMuon) }}" class="btn btn-sm btn-outline-secondary" title="Chỉnh sửa">
-                                        <i class="bi bi-pencil"></i> Sửa
-                                    </a>
-                                    @if ($phieuMuon->trang_thai !== 'da_tra')
+                                    @if ($phieuMuon->coTheXacNhanTra())
                                         <form action="{{ route('admin.phieu-muons.tra-sach', $phieuMuon) }}" method="POST" class="d-inline">
                                             @csrf
                                             @method('PATCH')
                                             <button class="btn btn-sm btn-success" data-confirm="Xác nhận độc giả đã trả sách?">
-                                                <i class="bi bi-check2"></i> Trả sách
+                                                <i class="bi bi-check2"></i> Xác nhận trả
                                             </button>
                                         </form>
                                     @endif

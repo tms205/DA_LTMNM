@@ -1,376 +1,264 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="vi" data-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="Hệ thống Quản lý Thư viện số hiện đại - Tra cứu tài liệu, theo dõi phiếu mượn trả và kiểm soát tồn kho.">
-    <title>@yield('title', 'Thư viện') | {{ config('app.name', 'Quản Lý Thư Viện') }}</title>
+    <title>@yield('title', 'Thư viện') | Thư viện HUIT</title>
 
-    <link rel="dns-prefetch" href="//fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=be-vietnam-pro:400,500,600,700,800" rel="stylesheet">
+    <!-- Theme Initialization (Runs before render to prevent FOUC / white flash) -->
+    <script>
+        (function () {
+            const stored = localStorage.getItem('app-theme') || 'system';
+            const isDark = (stored === 'dark') || (stored === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme-preference', stored);
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    <link href="https://fonts.bunny.net/css?family=be-vietnam-pro:400,500,600,700,800|noto-serif:400,500,600,700" rel="stylesheet">
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
     @stack('styles')
 </head>
 <body>
-    <!-- Accessibility Skip Link -->
-    <a href="#main-content" class="skip-link">Chuyển đến nội dung chính</a>
+    <a href="#main-content" class="skip-link">Đến nội dung chính</a>
 
-    @auth
-        <!-- ========================================== -->
-        <!-- GENTELELLA AUTHENTICATED WORKSPACE SHELL   -->
-        <!-- ========================================== -->
-        <div class="app-shell">
-            <!-- Sidebar -->
-            <aside class="app-sidebar" aria-label="Thanh điều hướng chính">
-                <!-- Sidebar Header / Brand -->
-                <div class="sidebar-header">
-                    <a href="{{ route('home') }}" class="d-flex align-items-center gap-2 text-decoration-none">
-                        <span class="sidebar-brand-mark" aria-hidden="true">
-                            <i class="bi bi-journal-bookmark-fill"></i>
+    @php
+        $isAuthRoute = request()->routeIs('login', 'register', 'register.*', 'password.*', 'verification.*');
+    @endphp
+
+    @if ($isAuthRoute)
+        <div class="auth-layout">
+            <div class="auth-top-actions">
+                @include('layouts.theme-toggle')
+            </div>
+            <main id="main-content" class="auth-main" tabindex="-1">
+                @include('layouts.flash')
+                @yield('content')
+            </main>
+        </div>
+    @elseif (auth()->user()?->isAdmin())
+        <div class="workspace">
+            <aside id="admin-navigation" class="workspace-sidebar" aria-label="Điều hướng quản trị">
+                <div class="workspace-brand">
+                    <a class="library-brand library-brand-inverse" href="{{ route('home') }}" aria-label="Thư viện HUIT - Trang chủ">
+                        <span class="library-mark"><i class="bi bi-book-half" aria-hidden="true"></i></span>
+                        <span class="sidebar-brand-text">
+                            <strong>HUIT<span class="brand-period">.</span></strong>
+                            <small>THƯ VIỆN ĐẠI HỌC</small>
                         </span>
-                        <div>
-                            <span class="sidebar-brand-text d-block">Thư viện HUIT</span>
-                            <span class="sidebar-brand-sub">Quản lý Thư viện</span>
-                        </div>
                     </a>
+                    <button type="button" class="icon-button mobile-only" id="btn-sidebar-close" aria-label="Đóng menu">
+                        <i class="bi bi-x-lg" aria-hidden="true"></i>
+                    </button>
                 </div>
 
-                <!-- Sidebar User Profile Info -->
-                <div class="sidebar-profile">
-                    <span class="sidebar-avatar" aria-hidden="true">
-                        {{ mb_strtoupper(mb_substr(Auth::user()->name, 0, 1)) }}
-                    </span>
-                    <div class="sidebar-profile-info">
-                        <div class="sidebar-user-name" title="{{ Auth::user()->name }}">{{ Auth::user()->name }}</div>
-                        <span class="badge {{ Auth::user()->isAdmin() ? 'badge-subtle-warning text-dark' : 'badge-subtle-primary' }} rounded-pill" style="font-size: 0.7rem;">
-                            <i class="bi {{ Auth::user()->isAdmin() ? 'bi-shield-fill-check' : 'bi-person-check-fill' }} me-1"></i>
-                            {{ Auth::user()->isAdmin() ? 'Thủ thư' : 'Độc giả' }}
-                        </span>
-                    </div>
+                <div class="workspace-role">
+                    <span class="role-dot" aria-hidden="true"></span>
+                    <span>Không gian quản trị</span>
                 </div>
 
-                <!-- Sidebar Nav Menu -->
-                <div class="sidebar-nav">
-                    <!-- General Group -->
-                    <div class="sidebar-group">
-                        <div class="sidebar-heading">Bảng điều khiển</div>
-                        <a href="{{ route('home') }}" class="sidebar-link {{ request()->routeIs('home') ? 'active' : '' }}">
-                            <i class="bi bi-speedometer2 sidebar-icon"></i>
-                            <span class="sidebar-text">Tổng quan</span>
+                <nav class="workspace-nav" aria-label="Các mục quản trị">
+                    <div class="nav-section">
+                        <span class="nav-section-label">THƯ VIỆN</span>
+                        <a href="{{ route('home') }}" class="workspace-nav-link @if(request()->routeIs('home')) active @endif" title="Tổng quan">
+                            <i class="bi bi-grid-1x2" aria-hidden="true"></i>
+                            <span>Tổng quan</span>
+                        </a>
+                        <a href="{{ route('admin.saches.index') }}" class="workspace-nav-link @if(request()->routeIs('admin.saches.*')) active @endif" title="Quản lý sách">
+                            <i class="bi bi-book" aria-hidden="true"></i>
+                            <span>Quản lý sách</span>
+                        </a>
+                        <a href="{{ route('admin.tac-gias.index') }}" class="workspace-nav-link @if(request()->routeIs('admin.tac-gias.*')) active @endif" title="Tác giả">
+                            <i class="bi bi-feather" aria-hidden="true"></i>
+                            <span>Tác giả</span>
+                        </a>
+                        <a href="{{ route('admin.the-loais.index') }}" class="workspace-nav-link @if(request()->routeIs('admin.the-loais.*')) active @endif" title="Thể loại">
+                            <i class="bi bi-tags" aria-hidden="true"></i>
+                            <span>Thể loại</span>
+                        </a>
+                        <a href="{{ route('admin.users.index') }}" class="workspace-nav-link @if(request()->routeIs('admin.users.*')) active @endif" title="Độc giả">
+                            <i class="bi bi-people" aria-hidden="true"></i>
+                            <span>Độc giả</span>
                         </a>
                     </div>
 
-                    @if (Auth::user()->isAdmin())
-                        <!-- Admin Operations -->
-                        <div class="sidebar-group">
-                            <div class="sidebar-heading">Nghiệp vụ lưu thông</div>
-                            <a href="{{ route('admin.phieu-muons.index') }}" class="sidebar-link {{ request()->routeIs('admin.phieu-muons.*') ? 'active' : '' }}">
-                                <i class="bi bi-arrow-left-right sidebar-icon"></i>
-                                <span class="sidebar-text">Phiếu mượn – trả</span>
-                            </a>
-                            <a href="{{ route('admin.loan-reminders.index') }}" class="sidebar-link {{ request()->routeIs('admin.loan-reminders.*') ? 'active' : '' }}">
-                                <i class="bi bi-envelope-paper-fill sidebar-icon"></i>
-                                <span class="sidebar-text">Thông báo hạn trả</span>
-                            </a>
-                            <a href="{{ route('admin.phieu-phats.index') }}" class="sidebar-link {{ request()->routeIs('admin.phieu-phats.*') ? 'active' : '' }}">
-                                <i class="bi bi-cash-coin sidebar-icon"></i>
-                                <span class="sidebar-text">Quản lý phiếu phạt</span>
-                            </a>
-                        </div>
+                    <div class="nav-section">
+                        <span class="nav-section-label">LƯU THÔNG</span>
+                        <a href="{{ route('admin.phieu-muons.index') }}" class="workspace-nav-link @if(request()->routeIs('admin.phieu-muons.*')) active @endif" title="Mượn & trả sách">
+                            <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+                            <span>Mượn &amp; trả sách</span>
+                        </a>
+                        <a href="{{ route('admin.phieu-phats.index') }}" class="workspace-nav-link @if(request()->routeIs('admin.phieu-phats.*')) active @endif" title="Phiếu phạt">
+                            <i class="bi bi-receipt" aria-hidden="true"></i>
+                            <span>Phiếu phạt</span>
+                        </a>
+                        <a href="{{ route('admin.loan-reminders.index') }}" class="workspace-nav-link @if(request()->routeIs('admin.loan-reminders.*')) active @endif" title="Nhắc hạn qua email">
+                            <i class="bi bi-envelope" aria-hidden="true"></i>
+                            <span>Nhắc hạn qua email</span>
+                        </a>
+                    </div>
 
-                        <!-- Admin Catalog Management -->
-                        <div class="sidebar-group">
-                            <div class="sidebar-heading">Quản trị danh mục</div>
-                            <a href="{{ route('admin.saches.index') }}" class="sidebar-link {{ request()->routeIs('admin.saches.*') ? 'active' : '' }}">
-                                <i class="bi bi-book sidebar-icon"></i>
-                                <span class="sidebar-text">Quản lý sách</span>
-                            </a>
-                            <a href="{{ route('admin.tac-gias.index') }}" class="sidebar-link {{ request()->routeIs('admin.tac-gias.*') ? 'active' : '' }}">
-                                <i class="bi bi-people sidebar-icon"></i>
-                                <span class="sidebar-text">Quản lý tác giả</span>
-                            </a>
-                            <a href="{{ route('admin.the-loais.index') }}" class="sidebar-link {{ request()->routeIs('admin.the-loais.*') ? 'active' : '' }}">
-                                <i class="bi bi-tags sidebar-icon"></i>
-                                <span class="sidebar-text">Quản lý thể loại</span>
-                            </a>
-                        </div>
+                    <div class="nav-section">
+                        <span class="nav-section-label">QUẢN TRỊ</span>
+                        <a href="{{ route('admin.library-settings.edit') }}" class="workspace-nav-link @if(request()->routeIs('admin.library-settings.*')) active @endif" title="Cấu hình hệ thống">
+                            <i class="bi bi-sliders" aria-hidden="true"></i>
+                            <span>Cấu hình hệ thống</span>
+                        </a>
+                        <a href="{{ route('catalog.index') }}" class="workspace-nav-link @if(request()->routeIs('catalog.*')) active @endif" title="Khám phá sách">
+                            <i class="bi bi-compass" aria-hidden="true"></i>
+                            <span>Khám phá sách</span>
+                        </a>
+                    </div>
 
-                        <!-- Admin Readers & Users -->
-                        <div class="sidebar-group">
-                            <div class="sidebar-heading">Người dùng &amp; Hệ thống</div>
-                            <a href="{{ route('admin.users.index') }}" class="sidebar-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
-                                <i class="bi bi-person-badge-fill sidebar-icon"></i>
-                                <span class="sidebar-text">Quản lý độc giả</span>
-                            </a>
-                            <a href="{{ route('catalog.index') }}" class="sidebar-link {{ request()->routeIs('catalog.*') ? 'active' : '' }}">
-                                <i class="bi bi-grid-fill sidebar-icon"></i>
-                                <span class="sidebar-text">Kho sách công khai</span>
-                            </a>
-                            <a href="{{ route('profile.edit') }}" class="sidebar-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
-                                <i class="bi bi-person-gear sidebar-icon"></i>
-                                <span class="sidebar-text">Hồ sơ cá nhân</span>
-                            </a>
-                        </div>
-                    @else
-                        <!-- Reader Navigation -->
-                        <div class="sidebar-group">
-                            <div class="sidebar-heading">Mượn trả &amp; Sách</div>
-                            <a href="{{ route('user.phieu-muons.index') }}" class="sidebar-link {{ request()->routeIs('user.phieu-muons.*') ? 'active' : '' }}">
-                                <i class="bi bi-clock-history sidebar-icon"></i>
-                                <span class="sidebar-text">Lịch sử mượn</span>
-                            </a>
-                            <a href="{{ route('user.phieu-phats.index') }}" class="sidebar-link {{ request()->routeIs('user.phieu-phats.*') ? 'active' : '' }}">
-                                <i class="bi bi-cash-coin sidebar-icon"></i>
-                                <span class="sidebar-text">Phiếu phạt của tôi</span>
-                            </a>
-                            <a href="{{ route('catalog.index') }}" class="sidebar-link {{ request()->routeIs('catalog.*') ? 'active' : '' }}">
-                                <i class="bi bi-grid-fill sidebar-icon"></i>
-                                <span class="sidebar-text">Tra cứu kho sách</span>
-                            </a>
-                        </div>
+                    <div class="nav-section">
+                        <span class="nav-section-label">TÀI KHOẢN</span>
+                        <a href="{{ route('profile.edit') }}" class="workspace-nav-link @if(request()->routeIs('profile.*')) active @endif" title="Hồ sơ & bảo mật">
+                            <i class="bi bi-person-gear" aria-hidden="true"></i>
+                            <span>Hồ sơ &amp; bảo mật</span>
+                        </a>
+                    </div>
+                </nav>
 
-                        <div class="sidebar-group">
-                            <div class="sidebar-heading">Tài khoản</div>
-                            <a href="{{ route('profile.edit') }}" class="sidebar-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
-                                <i class="bi bi-person-gear sidebar-icon"></i>
-                                <span class="sidebar-text">Hồ sơ &amp; Bảo mật</span>
-                            </a>
+                <div class="workspace-sidebar-bottom">
+                    <div class="workspace-user">
+                        <span class="avatar">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
+                        <div>
+                            <strong>{{ auth()->user()->name }}</strong>
+                            <small>{{ auth()->user()->email }}</small>
                         </div>
-                    @endif
-                </div>
-
-                <!-- Sidebar Footer Quick Logout -->
-                <div class="p-3 border-top border-secondary border-opacity-10 mt-auto">
-                    <a href="{{ route('logout') }}" 
-                       class="sidebar-link text-danger" 
-                       onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                        <i class="bi bi-box-arrow-right sidebar-icon"></i>
-                        <span class="sidebar-text">Đăng xuất</span>
-                    </a>
+                        <form method="POST" action="{{ route('logout') }}" class="d-inline">
+                            @csrf
+                            <button type="submit" class="icon-button" aria-label="Đăng xuất" title="Đăng xuất">
+                                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </aside>
 
-            <!-- Main Application Area -->
-            <div class="app-main-wrapper">
-                <!-- Topbar -->
-                <header class="app-topbar">
-                    <div class="d-flex align-items-center gap-3">
-                        <button type="button" 
-                                id="btn-sidebar-toggle" 
-                                class="topbar-toggle" 
-                                aria-label="Thu gọn hoặc mở rộng thanh điều hướng" 
-                                aria-expanded="false" 
-                                aria-pressed="false">
-                            <i class="bi bi-list"></i>
+            <div class="workspace-body">
+                <header class="workspace-topbar">
+                    <div class="topbar-leading">
+                        <button type="button" class="icon-button desktop-only" id="btn-sidebar-toggle" aria-label="Thu gọn hoặc mở rộng thanh điều hướng" title="Thu gọn/mở rộng">
+                            <i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i>
                         </button>
-
-                        <div class="topbar-context d-none d-md-flex">
-                            <span class="fw-semibold text-dark">
-                                @if (Auth::user()->isAdmin())
-                                    <i class="bi bi-shield-lock-fill text-primary me-1"></i> Không gian Quản trị
-                                @else
-                                    <i class="bi bi-person-circle text-primary me-1"></i> Cổng thông tin Độc giả
-                                @endif
-                            </span>
-                        </div>
+                        <button type="button" class="icon-button mobile-only" id="btn-sidebar-mobile" aria-label="Mở menu điều hướng" aria-controls="admin-navigation" aria-expanded="false">
+                            <i class="bi bi-list" aria-hidden="true"></i>
+                        </button>
+                        <span class="workspace-breadcrumb">
+                            Thư viện <span>/</span>
+                            <strong>@hasSection('breadcrumb') @yield('breadcrumb') @else @yield('title', 'Tổng quan') @endif</strong>
+                        </span>
                     </div>
-
-                    <div class="d-flex align-items-center gap-2">
-                        <a href="{{ route('catalog.index') }}" class="btn btn-sm btn-outline-secondary d-none d-sm-inline-flex" title="Mở danh mục tra cứu sách">
-                            <i class="bi bi-search me-1"></i> Tra cứu sách
+                    <div class="topbar-actions">
+                        <a href="{{ route('catalog.index') }}" class="topbar-catalog">
+                            Tra cứu sách <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                         </a>
-
-                        <!-- User Profile Dropdown -->
-                        <div class="dropdown">
-                            <a href="#" class="d-flex align-items-center gap-2 text-decoration-none py-1 px-2 rounded-2" data-bs-toggle="dropdown" aria-expanded="false">
-                                <span class="user-avatar" style="width: 2rem; height: 2rem; font-size: 0.8rem;">
-                                    {{ mb_strtoupper(mb_substr(Auth::user()->name, 0, 1)) }}
-                                </span>
-                                <span class="fw-semibold text-dark small d-none d-md-inline">{{ Auth::user()->name }}</span>
-                                <i class="bi bi-chevron-down small text-muted"></i>
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border py-2 rounded-3 mt-1" style="min-width: 220px;">
-                                <li class="px-3 py-2 border-bottom mb-1 bg-light">
-                                    <div class="fw-bold text-dark text-truncate">{{ Auth::user()->name }}</div>
-                                    <div class="small text-muted text-truncate mb-1">{{ Auth::user()->email }}</div>
-                                    <span class="badge {{ Auth::user()->isAdmin() ? 'badge-subtle-warning text-dark' : 'badge-subtle-primary' }} rounded-pill">
-                                        {{ Auth::user()->isAdmin() ? 'Thủ thư' : 'Độc giả' }}
-                                    </span>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item py-2 d-flex align-items-center gap-2" href="{{ route('profile.edit') }}">
-                                        <i class="bi bi-person-gear text-primary"></i> Hồ sơ cá nhân
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item py-2 d-flex align-items-center gap-2" href="{{ route('catalog.index') }}">
-                                        <i class="bi bi-book text-info"></i> Kho sách thư viện
-                                    </a>
-                                </li>
-                                <li><hr class="dropdown-divider my-1"></li>
-                                <li>
-                                    <a class="dropdown-item py-2 d-flex align-items-center gap-2 text-danger" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                                        <i class="bi bi-box-arrow-right"></i> Đăng xuất
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
+                        @include('layouts.notification-bell')
+                        @include('layouts.theme-toggle')
+                        @include('layouts.account-menu')
                     </div>
                 </header>
 
-                <!-- Main Content -->
-                <main id="main-content" class="app-main-content">
-                    @foreach (['success', 'error', 'info'] as $messageType)
-                        @if (session($messageType))
-                            @php
-                                $alertClass = match($messageType) {
-                                    'success' => 'alert-success border-success-subtle',
-                                    'error' => 'alert-danger border-danger-subtle',
-                                    default => 'alert-info border-info-subtle',
-                                };
-                                $alertIcon = match($messageType) {
-                                    'success' => 'bi-check-circle-fill text-success',
-                                    'error' => 'bi-exclamation-triangle-fill text-danger',
-                                    default => 'bi-info-circle-fill text-info',
-                                };
-                            @endphp
-                            <div class="alert {{ $alertClass }} alert-dismissible fade show shadow-sm d-flex align-items-center gap-3 rounded-2 mb-4" role="alert">
-                                <i class="bi {{ $alertIcon }} fs-5 flex-shrink-0"></i>
-                                <div class="flex-grow-1">{{ session($messageType) }}</div>
-                                <button type="button" class="btn-close shadow-none" data-bs-dismiss="alert" aria-label="Đóng"></button>
-                            </div>
-                        @endif
-                    @endforeach
-
+                <main id="main-content" class="workspace-content" tabindex="-1">
+                    @include('layouts.flash')
                     @yield('content')
                 </main>
 
-                <!-- Admin Compact Footer -->
-                <footer class="app-admin-footer">
-                    <span>&copy; {{ date('Y') }} <strong>Thư viện HUIT</strong> &middot; Hệ thống Quản lý Thư viện trực tuyến</span>
-                    <span class="d-none d-md-inline text-muted">Gentelella UI &middot; Laravel 12 &middot; PHP 8.3 &middot; Chuẩn WCAG &amp; Responsive</span>
+                <footer class="workspace-footer">
+                    <span>Thư viện HUIT · Không gian quản trị</span>
+                    <span>Không gian cho tri thức</span>
                 </footer>
             </div>
-
-            <!-- Mobile Backdrop -->
             <div id="sidebar-backdrop" class="sidebar-backdrop" tabindex="-1" aria-hidden="true"></div>
         </div>
     @else
-        <!-- ========================================== -->
-        <!-- PUBLIC GUEST NAVBAR & LAYOUT               -->
-        <!-- ========================================== -->
-        <div class="d-flex flex-column min-vh-100">
-            <nav class="navbar navbar-expand-lg navbar-dark guest-navbar sticky-top">
-                <div class="container">
-                    <a class="navbar-brand d-flex align-items-center gap-2" href="{{ route('catalog.index') }}">
-                        <span class="sidebar-brand-mark" aria-hidden="true" style="width: 2rem; height: 2rem; font-size: 0.95rem;">
-                            <i class="bi bi-journal-bookmark-fill"></i>
+        <div class="reader-layout">
+            <header class="reader-header">
+                <div class="reader-header-inner">
+                    <a href="{{ auth()->check() ? route('home') : route('catalog.index') }}" class="library-brand" aria-label="Thư viện HUIT - Trang chủ">
+                        <span class="library-mark"><i class="bi bi-book-half" aria-hidden="true"></i></span>
+                        <span>
+                            <strong>HUIT<span class="brand-period">.</span></strong>
+                            <small>THƯ VIỆN ĐẠI HỌC</small>
                         </span>
-                        <div>
-                            <span class="navbar-brand-text d-block lh-1">Thư viện HUIT</span>
-                            <span class="sidebar-brand-sub" style="font-size: 0.65rem;">Quản lý Thư viện</span>
-                        </div>
                     </a>
-
-                    <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#guestNavbar" aria-controls="guestNavbar" aria-expanded="false" aria-label="Mở menu">
-                        <span class="navbar-toggler-icon"></span>
-                    </button>
-
-                    <div class="collapse navbar-collapse" id="guestNavbar">
-                        <ul class="navbar-nav me-auto ms-lg-4">
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('catalog.*') ? 'active' : '' }}" href="{{ route('catalog.index') }}">
-                                    <i class="bi bi-grid-fill me-1"></i> Kho sách thư viện
-                                </a>
-                            </li>
-                        </ul>
-
-                        <ul class="navbar-nav ms-auto align-items-lg-center gap-2 mt-3 mt-lg-0">
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ route('login') }}">
-                                    <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="btn btn-primary btn-sm px-3 shadow-sm rounded-pill text-white fw-semibold" href="{{ route('register') }}">
-                                    <i class="bi bi-person-plus-fill me-1"></i> Đăng ký độc giả
-                                </a>
-                            </li>
-                        </ul>
+                    <nav id="reader-navigation" class="reader-navigation" aria-label="Điều hướng thư viện">
+                        @auth
+                            <a href="{{ route('home') }}" class="reader-nav-link @if(request()->routeIs('home')) active @endif">Trang chủ</a>
+                        @endauth
+                        <a href="{{ route('catalog.index') }}" class="reader-nav-link @if(request()->routeIs('catalog.*')) active @endif">Khám phá sách</a>
+                        @auth
+                            <a href="{{ route('user.borrow.index') }}" class="reader-nav-link @if(request()->routeIs('user.borrow.*')) active @endif">Đăng ký mượn</a>
+                            <a href="{{ route('user.phieu-muons.index') }}" class="reader-nav-link @if(request()->routeIs('user.phieu-muons.*')) active @endif">Tủ sách của tôi</a>
+                        @endauth
+                    </nav>
+                    <div class="reader-actions">
+                        @auth
+                            @include('layouts.notification-bell')
+                            @include('layouts.theme-toggle')
+                            @include('layouts.account-menu')
+                        @else
+                            @include('layouts.theme-toggle')
+                            <a href="{{ route('login') }}" class="btn btn-outline btn-sm">Đăng nhập</a>
+                            <a href="{{ route('register') }}" class="btn btn-primary btn-sm d-none d-sm-inline-flex">Đăng ký</a>
+                        @endauth
+                        <button class="icon-button mobile-only" type="button" data-bs-toggle="collapse" data-bs-target="#reader-mobile-nav" aria-controls="reader-mobile-nav" aria-expanded="false" aria-label="Mở menu">
+                            <i class="bi bi-list fs-5" aria-hidden="true"></i>
+                        </button>
                     </div>
                 </div>
-            </nav>
 
-            <main id="main-content" class="flex-grow-1">
-                <div class="container pt-3">
-                    @foreach (['success', 'error', 'info'] as $messageType)
-                        @if (session($messageType))
-                            @php
-                                $alertClass = match($messageType) {
-                                    'success' => 'alert-success border-success-subtle',
-                                    'error' => 'alert-danger border-danger-subtle',
-                                    default => 'alert-info border-info-subtle',
-                                };
-                                $alertIcon = match($messageType) {
-                                    'success' => 'bi-check-circle-fill text-success',
-                                    'error' => 'bi-exclamation-triangle-fill text-danger',
-                                    default => 'bi-info-circle-fill text-info',
-                                };
-                            @endphp
-                            <div class="alert {{ $alertClass }} alert-dismissible fade show shadow-sm d-flex align-items-center gap-3 rounded-2 mb-4" role="alert">
-                                <i class="bi {{ $alertIcon }} fs-5 flex-shrink-0"></i>
-                                <div class="flex-grow-1">{{ session($messageType) }}</div>
-                                <button type="button" class="btn-close shadow-none" data-bs-dismiss="alert" aria-label="Đóng"></button>
-                            </div>
-                        @endif
-                    @endforeach
+                <!-- Mobile Navigation Collapse -->
+                <div class="collapse border-top mobile-only" id="reader-mobile-nav" style="background: var(--bg-surface);">
+                    <div class="p-3 d-flex flex-column gap-2">
+                        @auth
+                            <a href="{{ route('home') }}" class="reader-nav-link py-2 @if(request()->routeIs('home')) active @endif">Trang chủ</a>
+                        @endauth
+                        <a href="{{ route('catalog.index') }}" class="reader-nav-link py-2 @if(request()->routeIs('catalog.*')) active @endif">Khám phá sách</a>
+                        @auth
+                            <a href="{{ route('user.borrow.index') }}" class="reader-nav-link py-2 @if(request()->routeIs('user.borrow.*')) active @endif">Đăng ký mượn</a>
+                            <a href="{{ route('user.phieu-muons.index') }}" class="reader-nav-link py-2 @if(request()->routeIs('user.phieu-muons.*')) active @endif">Tủ sách của tôi</a>
+                        @else
+                            <a href="{{ route('login') }}" class="reader-nav-link py-2">Đăng nhập</a>
+                            <a href="{{ route('register') }}" class="reader-nav-link py-2">Đăng ký thẻ bạn đọc</a>
+                        @endauth
+                    </div>
                 </div>
+            </header>
+
+            @if (!request()->routeIs('login', 'register', 'password.*', 'register.*'))
+                <div class="reader-search-strip">
+                    <span>Một cuốn sách hay đang chờ bạn.</span>
+                    <div class="reader-search-box">
+                        <form action="{{ route('catalog.index') }}" method="GET">
+                            <input type="search" name="q" placeholder="Tìm tên sách, tác giả, nhà xuất bản..." value="{{ request('q') }}" aria-label="Tìm kiếm sách">
+                            <button type="submit" class="btn btn-primary btn-sm">Tìm kiếm</button>
+                        </form>
+                    </div>
+                </div>
+            @endif
+
+            <main id="main-content" class="reader-main" tabindex="-1">
+                @include('layouts.flash')
                 @yield('content')
             </main>
 
-            <footer class="guest-footer">
-                <div class="container">
-                    <div class="row g-4 justify-content-between mb-4">
-                        <div class="col-lg-5">
-                            <div class="d-flex align-items-center gap-2 mb-2">
-                                <span class="sidebar-brand-mark" style="width: 2rem; height: 2rem; font-size: 0.95rem;">
-                                    <i class="bi bi-journal-bookmark-fill"></i>
-                                </span>
-                                <span class="h5 fw-bold text-white mb-0">Thư viện HUIT</span>
-                            </div>
-                            <p class="small text-secondary mb-3">
-                                Hệ thống Quản lý Thư viện trực tuyến phục vụ tra cứu tài liệu học thuật, số hóa quy trình mượn trả và kiểm soát tồn kho sách theo thời gian thực.
-                            </p>
-                        </div>
-                        <div class="col-6 col-lg-3">
-                            <h6 class="text-white fw-bold text-uppercase small mb-3">Liên kết nhanh</h6>
-                            <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
-                                <li><a href="{{ route('catalog.index') }}"><i class="bi bi-chevron-right me-1 small"></i> Kho sách thư viện</a></li>
-                                <li><a href="{{ route('login') }}"><i class="bi bi-chevron-right me-1 small"></i> Đăng nhập độc giả</a></li>
-                                <li><a href="{{ route('register') }}"><i class="bi bi-chevron-right me-1 small"></i> Đăng ký tài khoản</a></li>
-                            </ul>
-                        </div>
-                        <div class="col-6 col-lg-3">
-                            <h6 class="text-white fw-bold text-uppercase small mb-3">Thông tin đồ án</h6>
-                            <p class="small text-secondary mb-1"><strong class="text-light">Học phần:</strong> Lập trình mã nguồn mở</p>
-                            <p class="small text-secondary mb-1"><strong class="text-light">Đề tài:</strong> Quản lý Thư viện</p>
-                            <p class="small text-secondary mb-0"><strong class="text-light">Năm học:</strong> {{ date('Y') }}</p>
-                        </div>
-                    </div>
-                    <div class="pt-3 border-top border-secondary border-opacity-25 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-secondary">
-                        <span>&copy; {{ date('Y') }} Thư viện HUIT. Đồ án Lập trình mã nguồn mở.</span>
-                        <span>Thiết kế Gentelella UX &middot; Chuẩn Responsive &amp; Accessibility.</span>
-                    </div>
-                </div>
+            <footer class="reader-footer">
+                <a href="{{ route('catalog.index') }}" class="library-brand">
+                    <span class="library-mark"><i class="bi bi-book-half" aria-hidden="true"></i></span>
+                    <span>
+                        <strong>HUIT<span class="brand-period">.</span></strong>
+                        <small>THƯ VIỆN ĐẠI HỌC</small>
+                    </span>
+                </a>
+                <p>Mỗi trang sách, một góc nhìn mới.</p>
+                <span>&copy; {{ date('Y') }} Thư viện HUIT · Không gian cho tri thức</span>
             </footer>
         </div>
-    @endauth
-
-    <!-- Hidden logout form -->
-    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-        @csrf
-    </form>
+    @endif
 
     @stack('scripts')
 </body>

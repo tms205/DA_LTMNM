@@ -18,12 +18,12 @@ class LoanDueReminderMail extends Mailable
 
     /**
      * @param  Collection<int, PhieuMuon>  $dueTodayLoans
-     * @param  Collection<int, PhieuMuon>  $dueTomorrowLoans
+     * @param  Collection<int, PhieuMuon>  $overdueLoans
      */
     public function __construct(
         public User $reader,
         public Collection $dueTodayLoans,
-        public Collection $dueTomorrowLoans,
+        public Collection $overdueLoans,
     ) {}
 
     /**
@@ -32,7 +32,9 @@ class LoanDueReminderMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Nhắc hạn trả sách - Thư viện HUIT',
+            subject: $this->overdueLoans->isNotEmpty()
+                ? 'Thông báo sách quá hạn trả - Thư viện HUIT'
+                : 'Nhắc hạn trả sách - Thư viện HUIT',
         );
     }
 
@@ -46,7 +48,7 @@ class LoanDueReminderMail extends Mailable
             with: [
                 'reader' => $this->reader,
                 'dueTodayLoans' => $this->dueTodayLoans,
-                'dueTomorrowLoans' => $this->dueTomorrowLoans,
+                'overdueLoans' => $this->overdueLoans,
                 'loanHistoryUrl' => route('user.phieu-muons.index'),
             ],
         );

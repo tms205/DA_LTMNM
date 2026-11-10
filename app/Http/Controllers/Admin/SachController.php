@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class SachController extends Controller
@@ -30,7 +31,7 @@ class SachController extends Controller
         $saches = Sach::query()
             ->with(['theLoai', 'tacGias'])
             ->withCount([
-                'phieuMuons as dang_muon_count' => fn ($query) => $query->whereIn('trang_thai', ['dang_muon', 'qua_han']),
+                'phieuMuons as dang_muon_count' => fn ($query) => $query->dangGiu(),
             ])
             ->timKiem($keyword)
             ->when($theLoaiId > 0, fn ($query) => $query->where('the_loai_id', $theLoaiId))
@@ -94,7 +95,7 @@ class SachController extends Controller
     public function show(Sach $sach): View
     {
         $sach->load(['theLoai', 'tacGias'])->loadCount([
-            'phieuMuons as dang_muon_count' => fn ($query) => $query->whereIn('trang_thai', ['dang_muon', 'qua_han']),
+            'phieuMuons as dang_muon_count' => fn ($query) => $query->dangGiu(),
         ]);
 
         $phieuMuons = $sach->phieuMuons()
@@ -135,9 +136,14 @@ class SachController extends Controller
 
         try {
             DB::transaction(function () use ($sach, $data, $tacGiaIds): void {
-                $sach->update($data);
-                $sach->tacGias()->sync($tacGiaIds);
-            });
+                $book = Sach::query()->lockForUpdate()->findOrFail($sach->id);
+                if ($book->phieuMuonsDangMuon()->lockForUpdate()->pluck('phieu_muons.id')->count() > $data['so_luong']) {
+                    throw ValidationException::withMessages(['so_luong' => 'Số lượng không thể thấp hơn số bản độc giả đang giữ.']);
+                }
+
+                $book->update($data);
+                $book->tacGias()->sync($tacGiaIds);
+            }, attempts: 3);
         } catch (Throwable $exception) {
             if ($newImagePath !== null) {
                 Storage::disk('public')->delete($newImagePath);

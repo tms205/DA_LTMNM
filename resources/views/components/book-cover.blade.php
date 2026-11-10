@@ -1,14 +1,21 @@
 @props(['sach', 'class' => ''])
 
+@php
+    $tone = ($sach->id % 3) + 1;
+@endphp
+
 @if ($sach->hinh_anh)
-    <img src="{{ Storage::disk('public')->url($sach->hinh_anh) }}" 
-         alt="Bìa sách {{ $sach->ten_sach }}" 
-         class="book-cover {{ $class }}"
-         loading="lazy">
+    <div class="book-cover {{ $class }}">
+        <img src="{{ Storage::disk('public')->url($sach->hinh_anh) }}"
+             alt="Bìa sách {{ $sach->ten_sach }}"
+             loading="lazy">
+    </div>
 @else
-    <div class="book-cover book-cover-placeholder {{ $class }}" role="img" aria-label="Bìa sách: {{ $sach->ten_sach }}">
-        <span class="book-placeholder-badge">Thư viện</span>
-        <i class="bi bi-journal-bookmark-fill book-placeholder-icon" aria-hidden="true"></i>
-        <span class="book-placeholder-text px-2">{{ $sach->ten_sach }}</span>
+    <div class="book-cover cover-tone-{{ $tone }} {{ $class }}" role="img" aria-label="Bìa sách: {{ $sach->ten_sach }}">
+        <div class="book-cover-design">
+            <span class="cover-edition">HUIT LIBRARY</span>
+            <strong>{{ $sach->ten_sach }}</strong>
+            <span class="cover-rule"></span>
+        </div>
     </div>
 @endif

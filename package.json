@@ -20,6 +20,8 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
-        "bootstrap-icons": "^1.13.1"
+        "bootstrap-icons": "^1.13.1",
+        "gsap": "^3.15.1",
+        "three": "^0.187.0"
     }
 }

@@ -5,7 +5,7 @@ namespace App\Services;
 use App\Mail\LoanDueReminderMail;
 use App\Models\PhieuMuon;
 use App\Models\User;
-use Illuminate\Support\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
@@ -18,12 +18,7 @@ class LoanDueReminderService
      */
     public function eligibleUserIds(): array
     {
-        return PhieuMuon::query()
-            ->where('trang_thai', '!=', 'da_tra')
-            ->where(function ($query): void {
-                $query->whereDate('ngay_tra_du_kien', today())
-                    ->orWhereDate('ngay_tra_du_kien', today()->addDay());
-            })
+        return $this->reminderLoans()
             ->distinct()
             ->orderBy('user_id')
             ->pluck('user_id')
@@ -32,18 +27,37 @@ class LoanDueReminderService
     }
 
     /**
+     * @return array{
+     *     dueToday: Collection<int, array{user: User, loans: Collection<int, PhieuMuon>, sent_today: bool}>,
+     *     overdue: Collection<int, array{user: User, loans: Collection<int, PhieuMuon>, sent_today: bool}>
+     * }
+     */
+    public function readerGroups(): array
+    {
+        $loans = $this->reminderLoans()
+            ->with(['user', 'sach.theLoai'])
+            ->orderBy('user_id')
+            ->orderBy('ngay_tra_du_kien')
+            ->orderBy('id')
+            ->get();
+
+        [$dueToday, $overdue] = $loans->partition(
+            fn (PhieuMuon $loan): bool => $loan->ngay_tra_du_kien->isToday()
+        );
+
+        return [
+            'dueToday' => $this->groupByReader($dueToday),
+            'overdue' => $this->groupByReader($overdue),
+        ];
+    }
+
+    /**
+     * @param  Collection<int, PhieuMuon>  $loans
      * @return Collection<int, array{user: User, loans: Collection<int, PhieuMuon>, sent_today: bool}>
      */
-    public function readersDueOn(Carbon $date): Collection
+    private function groupByReader(Collection $loans): Collection
     {
-        return PhieuMuon::query()
-            ->with(['user', 'sach.theLoai'])
-            ->where('trang_thai', '!=', 'da_tra')
-            ->whereDate('ngay_tra_du_kien', $date)
-            ->orderBy('user_id')
-            ->orderBy('id')
-            ->get()
-            ->groupBy('user_id')
+        return $loans->groupBy('user_id')
             ->map(function (Collection $loans): array {
                 $user = $loans->firstOrFail()->user;
 
@@ -62,14 +76,9 @@ class LoanDueReminderService
      */
     public function sendToReaders(array $userIds, bool $force = false): array
     {
-        $loansByReader = PhieuMuon::query()
+        $loansByReader = $this->reminderLoans()
             ->with(['user', 'sach.theLoai'])
             ->whereIn('user_id', $userIds)
-            ->where('trang_thai', '!=', 'da_tra')
-            ->where(function ($query): void {
-                $query->whereDate('ngay_tra_du_kien', today())
-                    ->orWhereDate('ngay_tra_du_kien', today()->addDay());
-            })
             ->orderBy('user_id')
             ->orderBy('ngay_tra_du_kien')
             ->orderBy('id')
@@ -90,17 +99,14 @@ class LoanDueReminderService
 
             try {
                 $reader = $loans->firstOrFail()->user;
-                $dueTodayLoans = $loans->filter(
+                [$dueTodayLoans, $overdueLoans] = $loans->partition(
                     fn (PhieuMuon $loan): bool => $loan->ngay_tra_du_kien->isToday()
-                )->values();
-                $dueTomorrowLoans = $loans->filter(
-                    fn (PhieuMuon $loan): bool => $loan->ngay_tra_du_kien->isTomorrow()
-                )->values();
+                );
 
                 Mail::to($reader)->send(new LoanDueReminderMail(
                     $reader,
-                    $dueTodayLoans,
-                    $dueTomorrowLoans,
+                    $dueTodayLoans->values(),
+                    $overdueLoans->values(),
                 ));
                 Cache::put($cacheKey, 'sent', now()->addDays(2));
                 $sent++;
@@ -119,6 +125,12 @@ class LoanDueReminderService
     public function wasSentToday(int $userId): bool
     {
         return Cache::has($this->sentCacheKey($userId));
+    }
+
+    /** @return Builder<PhieuMuon> */
+    private function reminderLoans(): Builder
+    {
+        return PhieuMuon::query()->dangGiu()->whereDate('ngay_tra_du_kien', '<=', today());
     }
 
     private function sentCacheKey(int $userId): string

@@ -10,7 +10,7 @@
                 <i class="bi bi-envelope-paper me-1"></i> Chăm sóc độc giả
             </div>
             <h1 class="page-heading h3 mb-1">Thông báo hạn trả</h1>
-            <p class="text-muted small mb-0">Chọn độc giả để gửi email tổng hợp các sách đến hạn hôm nay hoặc ngày mai.</p>
+            <p class="text-muted small mb-0">Chọn độc giả để gửi email tổng hợp các sách đã quá hạn hoặc đến hạn hôm nay.</p>
         </div>
         <div class="alert alert-info border-0 shadow-sm mb-0 py-2 px-3">
             <div class="d-flex align-items-center gap-2">
@@ -33,7 +33,7 @@
                     <label class="form-check-label fw-semibold" for="select-all-readers">Chọn tất cả độc giả đủ điều kiện</label>
                 </div>
                 <div class="d-flex align-items-center gap-2 text-muted small">
-                    <span><strong class="text-dark">{{ $dueTomorrow->count() }}</strong> sắp đến hạn</span>
+                    <span><strong class="text-dark">{{ $overdue->count() }}</strong> quá hạn</span>
                     <span aria-hidden="true">•</span>
                     <span><strong class="text-dark">{{ $dueToday->count() }}</strong> đến hạn hôm nay</span>
                 </div>
@@ -41,10 +41,10 @@
         </div>
 
         @foreach ([
-            ['title' => 'Sắp đến hạn ngày mai', 'subtitle' => 'Nhắc trước để độc giả chủ động chuẩn bị trả sách.', 'icon' => 'bi-hourglass-split', 'color' => 'warning', 'readers' => $dueTomorrow],
-            ['title' => 'Đến hạn hôm nay', 'subtitle' => 'Cần hoàn trả trong hôm nay để tránh phát sinh quá hạn.', 'icon' => 'bi-calendar-check', 'color' => 'danger', 'readers' => $dueToday],
+            ['title' => 'Quá hạn', 'subtitle' => 'Độc giả còn giữ sách đã qua ngày hẹn trả.', 'icon' => 'bi-exclamation-circle', 'color' => 'danger', 'readers' => $overdue, 'is_overdue' => true],
+            ['title' => 'Đến hạn hôm nay', 'subtitle' => 'Cần hoàn trả trong hôm nay để tránh phát sinh quá hạn.', 'icon' => 'bi-calendar-check', 'color' => 'warning', 'readers' => $dueToday, 'is_overdue' => false],
         ] as $section)
-            <div class="card mb-4 overflow-hidden">
+            <div class="card mb-4 overflow-hidden" @if ($section['is_overdue']) id="overdue-reminder-group" @endif>
                 <div class="card-header py-3 px-3 px-md-4 d-flex justify-content-between align-items-center">
                     <div class="d-flex align-items-center gap-2">
                         <span class="stat-icon-wrapper bg-{{ $section['color'] }}-subtle text-{{ $section['color'] }}" style="width: 2.25rem; height: 2.25rem; font-size: 1rem;">
@@ -55,9 +55,17 @@
                             <div class="small text-muted">{{ $section['subtitle'] }}</div>
                         </div>
                     </div>
-                    <span class="badge rounded-pill bg-{{ $section['color'] }}-subtle text-{{ $section['color'] }}">
-                        {{ $section['readers']->count() }} độc giả
-                    </span>
+                    <div class="d-flex flex-wrap align-items-center gap-3">
+                        @if ($section['is_overdue'] && $section['readers']->isNotEmpty())
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="checkbox" id="select-overdue-readers">
+                                <label class="form-check-label" for="select-overdue-readers">Chọn tất cả độc giả quá hạn</label>
+                            </div>
+                        @endif
+                        <span class="badge rounded-pill bg-{{ $section['color'] }}-subtle text-{{ $section['color'] }}-emphasis">
+                            {{ $section['readers']->count() }} độc giả
+                        </span>
+                    </div>
                 </div>
 
                 <div class="card-body p-0">
@@ -99,7 +107,10 @@
                                                     <div class="min-w-0 flex-grow-1">
                                                         <div class="fw-semibold text-truncate small text-dark">{{ $loan->sach->ten_sach }}</div>
                                                         <div class="small text-muted">
-                                                            Hạn: <strong class="{{ $loan->trangThaiHienThi() === 'qua_han' ? 'text-danger' : 'text-dark' }}">{{ $loan->ngay_tra_du_kien->format('d/m/Y') }}</strong>
+                                                            Hạn: <strong class="{{ $section['is_overdue'] ? 'text-danger-emphasis' : 'text-dark' }}">{{ $loan->ngay_tra_du_kien->format('d/m/Y') }}</strong>
+                                                            @if ($section['is_overdue'])
+                                                                <span class="d-block text-danger-emphasis">Quá hạn {{ $loan->soNgayQuaHanHienTai() }} ngày</span>
+                                                            @endif
                                                         </div>
                                                     </div>
                                                     <x-loan-status :phieu-muon="$loan" />
@@ -152,19 +163,31 @@
 document.addEventListener('DOMContentLoaded', () => {
     const selectAll = document.getElementById('select-all-readers');
     const checkboxes = [...document.querySelectorAll('.reminder-reader-checkbox')];
+    const selectOverdue = document.getElementById('select-overdue-readers');
+    const overdueCheckboxes = [...document.querySelectorAll('#overdue-reminder-group .reminder-reader-checkbox')];
     const selectedCount = document.getElementById('selected-reader-count');
     const submitButtons = document.querySelectorAll('[data-reminder-submit]');
+
+    const updateGroup = (control, members) => {
+        control.checked = members.length > 0 && members.every((checkbox) => checkbox.checked);
+        control.indeterminate = !control.checked && members.some((checkbox) => checkbox.checked);
+    };
 
     const updateSelection = () => {
         const selectedUserIds = new Set(checkboxes.filter((checkbox) => checkbox.checked).map((checkbox) => checkbox.value));
         selectedCount.textContent = selectedUserIds.size;
         submitButtons.forEach((button) => button.disabled = selectedUserIds.size === 0);
-        selectAll.checked = checkboxes.length > 0 && checkboxes.every((checkbox) => checkbox.checked);
-        selectAll.indeterminate = !selectAll.checked && checkboxes.some((checkbox) => checkbox.checked);
+        updateGroup(selectAll, checkboxes);
+        if (selectOverdue) updateGroup(selectOverdue, overdueCheckboxes);
     };
 
     selectAll.addEventListener('change', () => {
         checkboxes.forEach((checkbox) => checkbox.checked = selectAll.checked);
+        updateSelection();
+    });
+
+    selectOverdue?.addEventListener('change', () => {
+        overdueCheckboxes.forEach((checkbox) => checkbox.checked = selectOverdue.checked);
         updateSelection();
     });
 

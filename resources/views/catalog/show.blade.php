@@ -24,9 +24,21 @@
             <!-- Book Cover Column -->
             <div class="col-md-5 col-lg-4 bg-light d-flex flex-column align-items-center justify-content-center p-4 p-lg-5 border-end">
                 <div class="position-relative w-100" style="max-width: 280px;">
-                    <div class="shadow-sm rounded-2 overflow-hidden border">
-                        <x-book-cover :sach="$sach" class="w-100" />
+                    <div class="book-preview rounded-2 overflow-hidden border" data-book-preview>
+                        <div data-book-flat><x-book-cover :sach="$sach" class="w-100" /></div>
+                        <div id="book-3d-viewer" data-cover-url="{{ $sach->hinh_anh ? Storage::disk('public')->url($sach->hinh_anh) : '' }}"
+                             data-title="{{ $sach->ten_sach }}" data-author="{{ $sach->tacGias->pluck('ten_tac_gia')->join(', ') }}"
+                             data-tone="{{ ($sach->id % 3) + 1 }}" hidden></div>
                     </div>
+                    <div class="book-preview-actions mt-2" hidden>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-book-toggle aria-controls="book-3d-viewer" aria-pressed="false">Xem 3D</button>
+                        <div class="stage-buttons" role="group" aria-label="Điều khiển bìa sách" hidden>
+                            <button type="button" data-book-action="out" aria-label="Thu nhỏ sách"><i class="bi bi-dash" aria-hidden="true"></i></button>
+                            <button type="button" data-book-action="in" aria-label="Phóng to sách"><i class="bi bi-plus" aria-hidden="true"></i></button>
+                            <button type="button" data-book-action="reset" aria-label="Đặt lại góc nhìn sách"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+                    <p class="text-muted small mt-2 mb-0" data-book-message role="status" hidden></p>
                     
                     <div class="mt-4 p-3 bg-white rounded-2 border text-center shadow-sm">
                         <div class="small text-muted mb-1">Tình trạng sách trong kho</div>
@@ -121,7 +133,7 @@
                     <div class="pt-3 border-top d-flex flex-wrap gap-2">
                         @guest
                             <a href="{{ route('login') }}" class="btn btn-primary">
-                                <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập để theo dõi mượn sách
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập để mượn sách
                             </a>
                         @else
                             @if (Auth::user()->isAdmin())
@@ -132,8 +144,15 @@
                                     <i class="bi bi-pencil me-1"></i> Chỉnh sửa thông tin
                                 </a>
                             @else
+                                @if ($sach->so_luong_con_lai > 0)
+                                    <form action="{{ route('user.phieu-muons.store') }}" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="book_ids[]" value="{{ $sach->id }}">
+                                        <button type="submit" class="btn btn-primary"><i class="bi bi-bookmark-plus me-1" aria-hidden="true"></i> Gửi yêu cầu mượn</button>
+                                    </form>
+                                @endif
                                 <a href="{{ route('user.phieu-muons.index') }}" class="btn btn-outline-primary">
-                                    <i class="bi bi-clock-history me-1"></i> Xem lịch sử mượn của tôi
+                                    <i class="bi bi-clock-history me-1"></i> Tủ sách của tôi
                                 </a>
                             @endif
                         @endguest

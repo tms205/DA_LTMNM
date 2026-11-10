@@ -30,6 +30,18 @@ class HomeControllerTest extends TestCase
             ->assertSeeText('Văn học');
     }
 
+    public function test_admin_dashboard_counts_stored_overdue_loans_in_the_distribution(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $reader = User::factory()->docGia()->create();
+        PhieuMuon::factory()->for($reader)->create();
+        PhieuMuon::factory()->for($reader)->quaHan()->create();
+
+        $response = $this->actingAs($admin)->get(route('home'));
+
+        $response->assertViewHas('totalDonut', 2);
+    }
+
     public function test_reader_dashboard_renders_book_categories_for_recent_loans(): void
     {
         $reader = User::factory()->docGia()->create();

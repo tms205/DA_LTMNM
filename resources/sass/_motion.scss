@@ -1,0 +1,189 @@
+/* =========================================================================
+   AURA / HUIT LIBRARY — MOTION & 2.5D PERSPECTIVE TOKENS & UTILITIES
+   Standardized durations, easing curves, 2.5D perspective, and reduced-motion
+   ========================================================================= */
+
+:root {
+  /* Motion Durations */
+  --motion-micro: 150ms;
+  --motion-base: 300ms;
+  --motion-smooth: 500ms;
+  --motion-cinematic: 800ms;
+
+  /* Easing Curves */
+  --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-cinema: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* =========================================================================
+   2.5D Perspective & Card Tilt Utilities
+   ========================================================================= */
+
+/* Perspective viewports */
+.perspective-container {
+  perspective: 1000px;
+  perspective-origin: center center;
+}
+
+.perspective-deep {
+  perspective: 1600px;
+  perspective-origin: center center;
+}
+
+.perspective-shallow {
+  perspective: 600px;
+  perspective-origin: center center;
+}
+
+/* 3D transformation context */
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* 2.5D Interactive Tilt Card (supports mousemove tilt & subtle spring hover) */
+.tilt-card-3d {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform var(--motion-base) var(--ease-smooth),
+              box-shadow var(--motion-base) var(--ease-smooth),
+              border-color var(--motion-base) var(--ease-smooth);
+  backface-visibility: hidden;
+
+  /* Subtle static hover elevation before JS pointer interaction takes over */
+  &:hover {
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Internal layers can specify translateZ for parallax depth */
+  .tilt-depth-1 {
+    transform: translateZ(12px);
+  }
+
+  .tilt-depth-2 {
+    transform: translateZ(24px);
+  }
+
+  .tilt-depth-3 {
+    transform: translateZ(36px);
+  }
+}
+
+/* =========================================================================
+   Scroll & Entry Reveal Utilities
+   ========================================================================= */
+
+/* Zero-FOUC Reveal Up: visible by default, progressive enhancement */
+.reveal-up {
+  opacity: 1;
+  transform: translateY(0);
+  will-change: transform, opacity;
+  transition: transform var(--motion-smooth) var(--ease-smooth),
+              opacity var(--motion-smooth) var(--ease-smooth);
+
+  &.is-revealing {
+    animation: revealUpAnimation var(--motion-smooth) var(--ease-smooth) forwards;
+  }
+}
+
+@keyframes revealUpAnimation {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Stagger item utility */
+.reveal-stagger-item {
+  transition-delay: calc(var(--stagger-index, 0) * 80ms);
+}
+
+/* =========================================================================
+   Badges & Table Micro-Interactions
+   ========================================================================= */
+
+@keyframes badgeDotPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45);
+  }
+  50% {
+    transform: scale(1.2);
+    box-shadow: 0 0 0 5px rgba(239, 68, 68, 0);
+  }
+}
+
+.badge-clean.badge-danger .badge-dot {
+  animation: badgeDotPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.table-modern tbody tr {
+  .book-cover-thumbnail {
+    transition: transform var(--motion-base) var(--ease-spring), box-shadow var(--motion-base) var(--ease-smooth);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover .book-cover-thumbnail {
+      transform: scale(1.08) translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+  }
+}
+
+/* =========================================================================
+   Accessibility: Reduced Motion Overrides
+   ========================================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-micro: 0ms;
+    --motion-base: 0ms;
+    --motion-smooth: 0ms;
+    --motion-cinematic: 0ms;
+  }
+
+  .perspective-container,
+  .perspective-deep,
+  .perspective-shallow {
+    perspective: none !important;
+  }
+
+  .preserve-3d {
+    transform-style: flat !important;
+  }
+
+  .tilt-card-3d {
+    transition: none !important;
+    transform: none !important;
+    will-change: auto !important;
+
+    .tilt-depth-1,
+    .tilt-depth-2,
+    .tilt-depth-3 {
+      transform: none !important;
+    }
+  }
+
+  .reveal-up,
+  .reveal-up.is-revealing {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    will-change: auto !important;
+  }
+
+  .badge-clean.badge-danger .badge-dot {
+    animation: none !important;
+  }
+
+  .table-modern tbody tr .book-cover-thumbnail {
+    transition: none !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+}

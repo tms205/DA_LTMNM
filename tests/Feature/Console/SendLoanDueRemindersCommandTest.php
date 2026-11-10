@@ -29,13 +29,11 @@ class SendLoanDueRemindersCommandTest extends TestCase
         $ignoredReader = User::factory()->docGia()->create();
         PhieuMuon::factory()->for($firstReader)->count(2)->sequence(
             ['ngay_tra_du_kien' => '2026-09-30'],
-            ['ngay_tra_du_kien' => '2026-10-01'],
+            ['ngay_tra_du_kien' => '2026-09-28'],
         )->create();
-        PhieuMuon::factory()->for($secondReader)->create([
-            'ngay_tra_du_kien' => '2026-10-01',
-        ]);
+        PhieuMuon::factory()->for($secondReader)->quaHan()->create();
         PhieuMuon::factory()->for($ignoredReader)->create([
-            'ngay_tra_du_kien' => '2026-10-02',
+            'ngay_tra_du_kien' => '2026-10-01',
         ]);
         Mail::fake();
 
@@ -43,6 +41,7 @@ class SendLoanDueRemindersCommandTest extends TestCase
         $this->artisan('loans:send-due-reminders')->assertSuccessful();
 
         Mail::assertSent(LoanDueReminderMail::class, 2);
+        Mail::assertSent(LoanDueReminderMail::class, [$firstReader->email, $secondReader->email]);
     }
 
     public function test_command_is_scheduled_to_run_every_morning(): void

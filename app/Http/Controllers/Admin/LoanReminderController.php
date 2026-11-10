@@ -13,10 +13,7 @@ class LoanReminderController extends Controller
 {
     public function index(LoanDueReminderService $reminders): View
     {
-        $dueToday = $reminders->readersDueOn(today());
-        $dueTomorrow = $reminders->readersDueOn(today()->addDay());
-
-        return view('admin.loan-reminders.index', compact('dueToday', 'dueTomorrow'));
+        return view('admin.loan-reminders.index', $reminders->readerGroups());
     }
 
     public function store(Request $request, LoanDueReminderService $reminders): RedirectResponse

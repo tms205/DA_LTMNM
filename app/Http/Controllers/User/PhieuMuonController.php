@@ -4,7 +4,9 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\PhieuMuon;
+use App\Services\LoanWorkflow;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class PhieuMuonController extends Controller
@@ -49,21 +51,29 @@ class PhieuMuonController extends Controller
                     }
                 });
             })
-            ->when($trangThai === 'da_tra', fn ($query) => $query->where('trang_thai', 'da_tra'))
-            ->when($trangThai === 'dang_muon', function ($query): void {
-                $query->where('trang_thai', '!=', 'da_tra')
-                    ->whereDate('ngay_tra_du_kien', '>=', today());
-            })
-            ->when($trangThai === 'qua_han', function ($query): void {
-                $query->where('trang_thai', '!=', 'da_tra')
-                    ->whereDate('ngay_tra_du_kien', '<', today());
-            })
-            ->orderByDesc('ngay_muon')
+            ->locTrangThai($trangThai)
             ->orderByDesc('id')
             ->paginate(10)
             ->withQueryString();
 
         return view('user.phieu-muons.index', compact('phieuMuons', 'keyword', 'trangThai'));
+    }
+
+    public function store(Request $request, LoanWorkflow $workflow): RedirectResponse
+    {
+        $data = $request->validate([
+            'book_ids' => ['required', 'array', 'list', 'min:1', 'max:10'],
+            'book_ids.*' => ['required', 'integer', 'min:1', 'distinct'],
+        ], [
+            'book_ids.required' => 'Hãy chọn ít nhất một cuốn sách.',
+            'book_ids.max' => 'Chỉ có thể đăng ký tối đa 10 đầu sách mỗi lần.',
+            'book_ids.*.distinct' => 'Mỗi đầu sách chỉ được chọn một lần.',
+        ]);
+
+        $workflow->requestLoans($request->user(), array_map('intval', $data['book_ids']));
+
+        return redirect()->route('user.phieu-muons.index', ['trang_thai' => PhieuMuon::ChoDuyet])
+            ->with('success', 'Đã gửi yêu cầu mượn. Bạn sẽ nhận thông báo khi thủ thư xử lý.');
     }
 
     public function show(Request $request, PhieuMuon $phieuMuon): View
@@ -73,5 +83,12 @@ class PhieuMuonController extends Controller
         $phieuMuon->load(['sach.theLoai', 'sach.tacGias', 'phieuPhat.nguoiThu']);
 
         return view('user.phieu-muons.show', compact('phieuMuon'));
+    }
+
+    public function requestReturn(Request $request, PhieuMuon $phieuMuon, LoanWorkflow $workflow): RedirectResponse
+    {
+        $workflow->requestReturn($request->user(), $phieuMuon);
+
+        return back()->with('success', 'Đã gửi yêu cầu trả. Vui lòng mang sách đến quầy để thủ thư xác nhận.');
     }
 }

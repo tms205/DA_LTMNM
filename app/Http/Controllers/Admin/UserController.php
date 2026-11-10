@@ -23,8 +23,8 @@ class UserController extends Controller
         $query = User::query()
             ->where('role', 'user')
             ->withCount([
-                'phieuMuons as dang_muon_count' => fn ($q) => $q->whereIn('trang_thai', ['dang_muon', 'qua_han']),
-                'phieuMuons as qua_han_count' => fn ($q) => $q->where('trang_thai', '!=', 'da_tra')->whereDate('ngay_tra_du_kien', '<', today()),
+                'phieuMuons as dang_muon_count' => fn ($q) => $q->dangGiu(),
+                'phieuMuons as qua_han_count' => fn ($q) => $q->dangGiu()->whereDate('ngay_tra_du_kien', '<', today()),
                 'phieuPhats as phat_chua_nop_count' => fn ($q) => $q->chuaNop(),
             ])
             ->withSum([
