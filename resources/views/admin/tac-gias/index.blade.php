@@ -64,14 +64,15 @@
                         @forelse ($tacGias as $tacGia)
                             <tr>
                                 <td>
-                                    <div class="d-flex align-items-center gap-2">
-                                        <div class="user-avatar" style="width: 2rem; height: 2rem; font-size: 0.8rem;">
-                                            {{ mb_strtoupper(mb_substr($tacGia->ten_tac_gia, 0, 1)) }}
-                                        </div>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <x-author-avatar :author="$tacGia" size="44" />
                                         <div>
-                                            <a href="{{ route('admin.tac-gias.show', $tacGia) }}" class="fw-semibold text-dark text-decoration-none">
+                                            <a href="{{ route('admin.tac-gias.show', $tacGia) }}" class="fw-semibold text-dark text-decoration-none d-block">
                                                 {{ $tacGia->ten_tac_gia }}
                                             </a>
+                                            @if ($tacGia->nam_sinh)
+                                                <span class="text-muted small">Sinh năm {{ $tacGia->nam_sinh }}</span>
+                                            @endif
                                         </div>
                                     </div>
                                 </td>

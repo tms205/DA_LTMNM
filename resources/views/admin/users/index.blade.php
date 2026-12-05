@@ -48,10 +48,10 @@
                 <input type="search" 
                        name="keyword" 
                        value="{{ $keyword }}" 
-                       class="form-control" 
+                       class="form-control clean-input" 
                        placeholder="Tìm theo tên, email, số điện thoại hoặc địa chỉ" 
                        autocomplete="off"
-                       style="border-radius: 8px; border-color: #e5e7eb; padding: 10px 16px; font-size: 0.9rem;">
+                       style="padding: 10px 16px; font-size: 0.9rem;">
             </div>
             <button class="btn-clean-primary" type="submit" style="padding: 10px 24px;">
                 Tìm kiếm
@@ -67,16 +67,16 @@
     <!-- Readers Table Card -->
     <div class="clean-card overflow-hidden">
         <div class="table-responsive">
-            <table class="table align-middle mb-0 admin-users-table" style="background: transparent;">
+            <table class="table align-middle mb-0 admin-users-table clean-table" style="background: transparent;">
                 <thead>
-                    <tr style="background: #fbfbfa; border-bottom: 1px solid #edece9;">
+                    <tr>
                         <th class="admin-user-id-column d-none">Mã</th>
-                        <th class="admin-user-identity" style="padding: 14px 20px; font-weight: 600; color: #4b5563; font-size: 0.825rem; border: none;">Độc giả</th>
-                        <th class="admin-user-contact" style="padding: 14px 20px; font-weight: 600; color: #4b5563; font-size: 0.825rem; border: none;">Liên hệ</th>
-                        <th class="admin-user-loans" style="padding: 14px 20px; font-weight: 600; color: #4b5563; font-size: 0.825rem; border: none;">Đang giữ</th>
-                        <th class="admin-user-rating" style="padding: 14px 20px; font-weight: 600; color: #4b5563; font-size: 0.825rem; border: none;">Đánh giá</th>
-                        <th class="admin-user-note-cell" style="padding: 14px 20px; font-weight: 600; color: #4b5563; font-size: 0.825rem; border: none;">Lưu ý thủ thư</th>
-                        <th class="admin-user-profile-column text-end" style="padding: 14px 20px; border: none;"></th>
+                        <th class="admin-user-identity" style="padding: 14px 20px; font-weight: 600; font-size: 0.825rem;">Độc giả</th>
+                        <th class="admin-user-contact" style="padding: 14px 20px; font-weight: 600; font-size: 0.825rem;">Liên hệ</th>
+                        <th class="admin-user-loans" style="padding: 14px 20px; font-weight: 600; font-size: 0.825rem;">Đang giữ</th>
+                        <th class="admin-user-rating" style="padding: 14px 20px; font-weight: 600; font-size: 0.825rem;">Đánh giá</th>
+                        <th class="admin-user-note-cell" style="padding: 14px 20px; font-weight: 600; font-size: 0.825rem;">Lưu ý thủ thư</th>
+                        <th class="admin-user-profile-column text-end" style="padding: 14px 20px;"></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -84,13 +84,11 @@
                         @php
                             $lyLich = $user->danhGiaLyLich();
                         @endphp
-                        <tr style="border-bottom: 1px solid #f3f4f6;">
+                        <tr>
                             <td class="admin-user-id-column d-none">#{{ $user->id }}</td>
                             <td class="admin-user-identity" style="padding: 18px 20px;">
                                 <div class="d-flex align-items-center gap-3">
-                                    <div class="clean-avatar">
-                                        {{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}
-                                    </div>
+                                    <x-user-avatar :user="$user" :size="38" class="clean-avatar" />
                                     <div class="admin-user-identity-details min-w-0">
                                         <a href="{{ route('admin.users.show', $user) }}" class="fw-bold text-dark text-decoration-none d-block" style="font-size: 0.95rem;">
                                             {{ $user->name }}
@@ -142,7 +140,7 @@
                             </td>
                             <td class="admin-user-note-cell" style="padding: 18px 20px;">
                                 @if ($user->ghi_chu_thu_thu)
-                                    <div class="p-2.5 rounded-2 border small admin-user-note text-break" style="font-size: 0.785rem; background: #ffffff; border-color: #93c5fd !important; color: #1e3a8a; line-height: 1.45;">
+                                    <div class="rounded-2 border small admin-user-note text-break">
                                         {{ $user->ghi_chu_thu_thu }}
                                     </div>
                                 @else
@@ -171,7 +169,7 @@
         </div>
 
         @if ($users->hasPages())
-            <div class="p-3 border-top d-flex justify-content-center" style="background: #fafaf9; border-color: #edece9 !important;">
+            <div class="p-3 border-top d-flex justify-content-center clean-card-footer">
                 {{ $users->links() }}
             </div>
         @endif

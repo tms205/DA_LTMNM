@@ -1,6 +1,6 @@
 <div class="dropdown">
     <button type="button" class="account-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Tài khoản của {{ auth()->user()->name }}">
-        <span class="user-avatar">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
+        <x-user-avatar :user="auth()->user()" :size="32" class="user-avatar" />
         <span class="d-none d-xl-inline">{{ auth()->user()->name }}</span>
         <i class="bi bi-chevron-down small" aria-hidden="true"></i>
     </button>

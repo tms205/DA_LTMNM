@@ -1,6 +1,9 @@
-import 'bootstrap';
+import * as bootstrap from 'bootstrap';
+window.bootstrap = bootstrap;
 import './catalog';
 import './notifications';
+import './book-lookup';
+import './reviews';
 
 // ========================================================
 // 1. Theme Manager (Light / Dark / System with Zero FOUC)
@@ -331,7 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initLibraryVisuals();
 
     // Prevent double form submission on non-GET forms
-    document.querySelectorAll('form:not([method="GET"])').forEach((form) => {
+    document.querySelectorAll('form:not([method="GET"]):not([data-ajax-form])').forEach((form) => {
         form.addEventListener('submit', (e) => {
             if (form.dataset.submitting === 'true') {
                 e.preventDefault();

@@ -13,7 +13,7 @@ class Sach extends Model
 {
     use HasFactory;
 
-    protected $table = 'saches';
+    protected $table = 'sach';
 
     protected $fillable = [
         'ten_sach',
@@ -32,7 +32,7 @@ class Sach extends Model
 
     public function tacGias(): BelongsToMany
     {
-        return $this->belongsToMany(TacGia::class, 'sach_tac_gia');
+        return $this->belongsToMany(TacGia::class, 'sachtacgia');
     }
 
     public function phieuMuons(): HasMany
@@ -43,6 +43,11 @@ class Sach extends Model
     public function phieuMuonsDangMuon(): HasMany
     {
         return $this->phieuMuons()->dangGiu();
+    }
+
+    public function danhGias(): HasMany
+    {
+        return $this->hasMany(DanhGia::class)->latest();
     }
 
     public function scopeTimKiem(Builder $query, ?string $keyword): Builder
@@ -113,5 +118,18 @@ class Sach extends Model
             : $this->phieuMuonsDangMuon()->count();
 
         return max(0, $this->so_luong - $dangMuon);
+    }
+
+    public function getHinhAnhUrlAttribute(): ?string
+    {
+        if (! $this->hinh_anh) {
+            return null;
+        }
+
+        if (str_starts_with($this->hinh_anh, 'http://') || str_starts_with($this->hinh_anh, 'https://')) {
+            return $this->hinh_anh;
+        }
+
+        return asset('storage/'.ltrim($this->hinh_anh, '/'));
     }
 }

@@ -7,7 +7,9 @@ use App\Http\Requests\SachRequest;
 use App\Models\Sach;
 use App\Models\TacGia;
 use App\Models\TheLoai;
+use App\Services\ExternalBookLookupService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -53,6 +55,34 @@ class SachController extends Controller
         $tacGias = TacGia::query()->orderBy('ten_tac_gia')->get();
 
         return view('admin.saches.create', compact('theLoais', 'tacGias'));
+    }
+
+    /**
+     * Look up book metadata from the external Open Library API.
+     */
+    public function lookupExternal(Request $request, ExternalBookLookupService $lookupService): JsonResponse
+    {
+        $validated = $request->validate([
+            'q' => ['required', 'string', 'min:2', 'max:150'],
+        ], [
+            'q.required' => 'Vui lòng nhập tên sách hoặc mã ISBN để tra cứu.',
+            'q.min' => 'Từ khóa tra cứu phải có tối thiểu 2 ký tự.',
+            'q.max' => 'Từ khóa tra cứu không được vượt quá 150 ký tự.',
+        ]);
+
+        $result = $lookupService->search($validated['q'], 5);
+
+        if (! $result['ok']) {
+            return response()->json([
+                'message' => $result['message'],
+                'items' => [],
+            ], 502);
+        }
+
+        return response()->json([
+            'items' => $result['items'],
+            'total' => count($result['items']),
+        ]);
     }
 
     /**
@@ -137,7 +167,7 @@ class SachController extends Controller
         try {
             DB::transaction(function () use ($sach, $data, $tacGiaIds): void {
                 $book = Sach::query()->lockForUpdate()->findOrFail($sach->id);
-                if ($book->phieuMuonsDangMuon()->lockForUpdate()->pluck('phieu_muons.id')->count() > $data['so_luong']) {
+                if ($book->phieuMuonsDangMuon()->lockForUpdate()->pluck('phieumuon.id')->count() > $data['so_luong']) {
                     throw ValidationException::withMessages(['so_luong' => 'Số lượng không thể thấp hơn số bản độc giả đang giữ.']);
                 }
 

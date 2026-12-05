@@ -16,9 +16,7 @@
     <div class="card mb-4 overflow-hidden" style="background-color: #1a2332;">
         <div class="card-body p-4 p-md-4 text-white">
             <div class="d-flex flex-column flex-md-row align-items-center gap-4 text-center text-md-start">
-                <div class="user-avatar" style="width: 4.5rem; height: 4.5rem; font-size: 1.85rem; background: linear-gradient(135deg, #1abb9c, #169f85); border: 3px solid rgba(255,255,255,0.25);">
-                    {{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}
-                </div>
+                <x-user-avatar :user="$user" :size="72" class="profile-banner-avatar" />
                 <div class="text-white flex-grow-1">
                     <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-start gap-2 mb-1">
                         <h1 class="h4 fw-bold mb-0 text-white">{{ $user->name }}</h1>
@@ -88,11 +86,71 @@
                         <p class="text-muted small mb-0">Quản lý số điện thoại, ngày sinh và địa chỉ liên lạc để nhận thông báo mượn trả.</p>
                     </div>
 
-                    <form action="{{ route('profile.update') }}" method="POST">
+                    <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         @method('PUT')
 
                         <div class="row g-3">
+                            <div class="col-12">
+                                <label for="avatar" class="form-label fw-semibold text-dark small">Ảnh đại diện</label>
+                                <div class="d-flex flex-column flex-sm-row align-items-start gap-3 p-3 bg-light rounded-3 border profile-avatar-box">
+                                    <div class="flex-shrink-0">
+                                        @if ($user->avatar_url)
+                                            <img id="user-avatar-preview"
+                                                 src="{{ $user->avatar_url }}"
+                                                 alt="Ảnh đại diện {{ $user->name }}"
+                                                 class="rounded-circle object-fit-cover border shadow-xs"
+                                                 width="72"
+                                                 height="72">
+                                            <span id="user-avatar-placeholder"
+                                                  class="user-avatar-initial-preview rounded-circle d-none d-inline-flex align-items-center justify-content-center fw-bold"
+                                                  style="width: 72px; height: 72px; font-size: 1.5rem;">
+                                                {{ $user->initials }}
+                                            </span>
+                                        @else
+                                            <span id="user-avatar-placeholder"
+                                                  class="user-avatar-initial-preview rounded-circle d-inline-flex align-items-center justify-content-center fw-bold"
+                                                  style="width: 72px; height: 72px; font-size: 1.5rem;">
+                                                {{ $user->initials }}
+                                            </span>
+                                            <img id="user-avatar-preview"
+                                                 src=""
+                                                 alt="Xem trước ảnh đại diện"
+                                                 class="rounded-circle object-fit-cover border shadow-xs d-none"
+                                                 width="72"
+                                                 height="72">
+                                        @endif
+                                    </div>
+                                    <div class="flex-grow-1 w-100">
+                                        <input type="file"
+                                               id="avatar"
+                                               name="avatar"
+                                               accept="image/jpeg,image/png,image/webp,image/jpg"
+                                               class="form-control @error('avatar') is-invalid @enderror">
+                                        <div class="form-text small text-muted mt-1">
+                                            <i class="bi bi-info-circle me-1"></i> Định dạng: JPG, JPEG, PNG hoặc WebP. Dung lượng tối đa: 2 MB.
+                                        </div>
+                                        @error('avatar')
+                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
+
+                                        @if ($user->avatar)
+                                            <div class="form-check mt-2 pt-2 border-top">
+                                                <input class="form-check-input"
+                                                       type="checkbox"
+                                                       name="xoa_avatar"
+                                                       id="xoa_avatar"
+                                                       value="1"
+                                                       @checked(old('xoa_avatar'))>
+                                                <label class="form-check-label text-danger small fw-semibold" for="xoa_avatar">
+                                                    <i class="bi bi-trash3 me-1"></i> Gỡ bỏ ảnh đại diện hiện tại
+                                                </label>
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="col-md-6">
                                 <label for="name" class="form-label fw-semibold text-dark small">Họ và tên <span class="text-danger">*</span></label>
                                 <div class="input-icon-group">
@@ -305,4 +363,38 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const input = document.getElementById('avatar');
+        const preview = document.getElementById('user-avatar-preview');
+        const placeholder = document.getElementById('user-avatar-placeholder');
+        const removeCheckbox = document.getElementById('xoa_avatar');
+
+        input?.addEventListener('change', function (e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) {
+                return;
+            }
+
+            if (removeCheckbox) {
+                removeCheckbox.checked = false;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (evt) {
+                if (preview) {
+                    preview.src = evt.target.result;
+                    preview.classList.remove('d-none');
+                }
+                if (placeholder) {
+                    placeholder.classList.add('d-none');
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    });
+</script>
+@endpush
 @endsection

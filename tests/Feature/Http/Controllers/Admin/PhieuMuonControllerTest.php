@@ -30,7 +30,7 @@ class PhieuMuonControllerTest extends TestCase
         $phieuMuon = PhieuMuon::query()->firstOrFail();
 
         $response->assertRedirect(route('admin.phieu-muons.show', $phieuMuon));
-        $this->assertDatabaseHas('phieu_muons', [
+        $this->assertDatabaseHas('phieumuon', [
             'user_id' => $docGia->id,
             'sach_id' => $sach->id,
             'trang_thai' => 'dang_muon',
@@ -53,7 +53,7 @@ class PhieuMuonControllerTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors('sach_id');
-        $this->assertDatabaseCount('phieu_muons', 1);
+        $this->assertDatabaseCount('phieumuon', 1);
     }
 
     public function test_due_date_before_loan_date_returns_validation_error(): void
@@ -70,7 +70,7 @@ class PhieuMuonControllerTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors('ngay_tra_du_kien');
-        $this->assertDatabaseCount('phieu_muons', 0);
+        $this->assertDatabaseCount('phieumuon', 0);
     }
 
     public function test_admin_marks_active_loan_as_returned(): void
@@ -85,7 +85,7 @@ class PhieuMuonControllerTest extends TestCase
         $response = $this->actingAs($admin)->patch(route('admin.phieu-muons.tra-sach', $phieuMuon));
 
         $response->assertRedirect();
-        $this->assertDatabaseHas('phieu_muons', [
+        $this->assertDatabaseHas('phieumuon', [
             'id' => $phieuMuon->id,
             'trang_thai' => 'da_tra',
         ]);

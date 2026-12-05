@@ -45,10 +45,16 @@ class CatalogController extends Controller
 
     public function show(Sach $sach): View
     {
-        $sach->load(['theLoai', 'tacGias'])->loadCount([
+        $sach->load(['theLoai', 'tacGias', 'danhGias.user'])->loadCount([
             'phieuMuons as dang_muon_count' => fn ($query) => $query->dangGiu(),
         ]);
 
-        return view('catalog.show', compact('sach'));
+        $ratingCount = $sach->danhGias->count();
+        $ratingAverage = $ratingCount > 0 ? round((float) $sach->danhGias->avg('so_sao'), 1) : 0.0;
+        $userReview = auth()->check()
+            ? $sach->danhGias->firstWhere('user_id', auth()->id())
+            : null;
+
+        return view('catalog.show', compact('sach', 'ratingCount', 'ratingAverage', 'userReview'));
     }
 }

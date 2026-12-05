@@ -18,20 +18,37 @@ class PhieuPhatController extends Controller
         // Auto sync overdue active loans that need a penalty ticket
 
         $keyword = trim((string) $request->input('keyword'));
+        if ($keyword !== '' && class_exists(\Normalizer::class)) {
+            $keyword = \Normalizer::normalize($keyword, \Normalizer::FORM_C) ?: $keyword;
+        }
         $trangThai = (string) $request->input('trang_thai');
 
         $query = PhieuPhat::query()
             ->with(['user', 'phieuMuon.sach', 'nguoiThu']);
 
         if ($keyword !== '') {
-            $query->where(function ($q) use ($keyword): void {
-                $q->whereHas('user', function ($uq) use ($keyword): void {
-                    $uq->where('name', 'like', "%{$keyword}%")
-                        ->orWhere('email', 'like', "%{$keyword}%")
-                        ->orWhere('so_dien_thoai', 'like', "%{$keyword}%");
-                })->orWhereHas('phieuMuon.sach', function ($sq) use ($keyword): void {
-                    $sq->where('ten_sach', 'like', "%{$keyword}%");
-                })->orWhere('ly_do', 'like', "%{$keyword}%");
+            $nfc = class_exists(\Normalizer::class) ? (\Normalizer::normalize($keyword, \Normalizer::FORM_C) ?: $keyword) : $keyword;
+            $nfd = class_exists(\Normalizer::class) ? (\Normalizer::normalize($keyword, \Normalizer::FORM_D) ?: $keyword) : $keyword;
+
+            $baseTerms = array_unique(array_filter([$keyword, $nfc, $nfd]));
+            $variants = [];
+            foreach ($baseTerms as $term) {
+                $variants[] = $term;
+                $variants[] = str_replace(['đ', 'Đ'], ['d', 'D'], $term);
+                $variants[] = str_replace(['d', 'D'], ['đ', 'Đ'], $term);
+            }
+            $variants = array_values(array_unique(array_filter($variants)));
+
+            $query->where(function ($q) use ($variants): void {
+                foreach ($variants as $variant) {
+                    $q->orWhereHas('user', function ($uq) use ($variant): void {
+                        $uq->where('name', 'like', "%{$variant}%")
+                            ->orWhere('email', 'like', "%{$variant}%")
+                            ->orWhere('so_dien_thoai', 'like', "%{$variant}%");
+                    })->orWhereHas('phieuMuon.sach', function ($sq) use ($variant): void {
+                        $sq->where('ten_sach', 'like', "%{$variant}%");
+                    })->orWhere('ly_do', 'like', "%{$variant}%");
+                }
             });
         }
 

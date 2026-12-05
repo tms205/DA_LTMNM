@@ -24,14 +24,14 @@ class SachRequest extends FormRequest
     {
         return [
             'ten_sach' => ['required', 'string', 'max:200'],
-            'the_loai_id' => ['required', 'integer', 'exists:the_loais,id'],
+            'the_loai_id' => ['required', 'integer', 'exists:theloai,id'],
             'nam_xuat_ban' => ['nullable', 'integer', 'between:1000,'.now()->year],
             'nha_xuat_ban' => ['nullable', 'string', 'max:150'],
             'so_luong' => ['required', 'integer', 'min:0', 'max:10000'],
             'hinh_anh' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'mo_ta' => ['nullable', 'string', 'max:5000'],
-            'tac_gia_ids' => ['required', 'array', 'min:1', 'max:2'],
-            'tac_gia_ids.*' => ['required', 'integer', 'distinct', 'exists:tac_gias,id'],
+            'tac_gia_ids' => ['required', 'array', 'min:1', 'max:4'],
+            'tac_gia_ids.*' => ['required', 'integer', 'distinct', 'exists:tacgia,id'],
         ];
     }
 

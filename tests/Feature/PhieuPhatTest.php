@@ -34,12 +34,12 @@ class PhieuPhatTest extends TestCase
         $response->assertRedirect();
         $response->assertSessionHas('success');
 
-        $this->assertDatabaseHas('phieu_muons', [
+        $this->assertDatabaseHas('phieumuon', [
             'id' => $phieuMuon->id,
             'trang_thai' => 'da_tra',
         ]);
 
-        $this->assertDatabaseHas('phieu_phats', [
+        $this->assertDatabaseHas('phieuphat', [
             'phieu_muon_id' => $phieuMuon->id,
             'user_id' => $user->id,
             'so_ngay_qua_han' => 3,
@@ -68,7 +68,7 @@ class PhieuPhatTest extends TestCase
             ->patch(route('admin.phieu-muons.tra-sach', $phieuMuon));
 
         // 12 ngày quá hạn: 10 ngày đầu * 3.000 + 2 ngày vượt * 5.000 = 40.000đ
-        $this->assertDatabaseHas('phieu_phats', [
+        $this->assertDatabaseHas('phieuphat', [
             'phieu_muon_id' => $phieuMuon->id,
             'user_id' => $user->id,
             'so_ngay_qua_han' => 12,
@@ -96,7 +96,7 @@ class PhieuPhatTest extends TestCase
             ->patch(route('admin.phieu-muons.tra-sach', $phieuMuon));
 
         // 21 ngày quá hạn: 10 * 3000 + 11 * 5000 = 30000 + 55000 = 85000đ
-        $this->assertDatabaseHas('phieu_phats', [
+        $this->assertDatabaseHas('phieuphat', [
             'phieu_muon_id' => $phieuMuon->id,
             'user_id' => $user->id,
             'so_ngay_qua_han' => 21,
@@ -128,7 +128,7 @@ class PhieuPhatTest extends TestCase
         $this->actingAs($admin)->get(route('admin.phieu-phats.index'));
 
         // Chưa trả sách thì KHÔNG sinh phiếu phạt
-        $this->assertDatabaseMissing('phieu_phats', [
+        $this->assertDatabaseMissing('phieuphat', [
             'phieu_muon_id' => $phieuMuon->id,
         ]);
     }
@@ -153,7 +153,7 @@ class PhieuPhatTest extends TestCase
 
         $response->assertRedirect();
 
-        $this->assertDatabaseMissing('phieu_phats', [
+        $this->assertDatabaseMissing('phieuphat', [
             'phieu_muon_id' => $phieuMuon->id,
         ]);
     }
@@ -217,7 +217,7 @@ class PhieuPhatTest extends TestCase
             ->delete(route('admin.phieu-phats.destroy', $phieuPhat));
 
         $response->assertRedirect(route('admin.phieu-phats.index'));
-        $this->assertDatabaseMissing('phieu_phats', [
+        $this->assertDatabaseMissing('phieuphat', [
             'id' => $phieuPhat->id,
         ]);
     }

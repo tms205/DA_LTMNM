@@ -30,7 +30,7 @@ class PhieuMuonRequest extends FormRequest
                 'integer',
                 Rule::exists('users', 'id')->where(fn (Builder $query): Builder => $query->where('role', 'user')),
             ],
-            'sach_id' => ['required', 'integer', 'exists:saches,id'],
+            'sach_id' => ['required', 'integer', 'exists:sach,id'],
             'ngay_muon' => ['required', 'date'],
             'ngay_tra_du_kien' => ['required', 'date', 'after_or_equal:ngay_muon'],
             'ngay_tra_thuc_te' => ['nullable', 'date', 'after_or_equal:ngay_muon'],

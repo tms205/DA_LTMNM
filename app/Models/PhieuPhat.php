@@ -63,7 +63,7 @@ class PhieuPhat extends Model
         ];
     }
 
-    protected $table = 'phieu_phats';
+    protected $table = 'phieuphat';
 
     protected $fillable = [
         'phieu_muon_id',

@@ -31,7 +31,7 @@ class TheLoaiControllerTest extends TestCase
         ]);
 
         $updateResponse->assertRedirect(route('admin.the-loais.show', $theLoai));
-        $this->assertDatabaseHas('the_loais', [
+        $this->assertDatabaseHas('theloai', [
             'id' => $theLoai->id,
             'ten_the_loai' => 'Văn học Việt Nam',
         ]);
@@ -66,6 +66,6 @@ class TheLoaiControllerTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors('ten_the_loai');
-        $this->assertDatabaseCount('the_loais', 1);
+        $this->assertDatabaseCount('theloai', 1);
     }
 }

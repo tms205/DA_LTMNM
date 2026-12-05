@@ -13,9 +13,14 @@
             <h1 class="page-heading h3 mb-1">Quản lý sách</h1>
             <p class="text-muted small mb-0">Quản trị danh mục đầu sách, tác giả, thể loại và tình trạng tồn kho khả dụng.</p>
         </div>
-        <a href="{{ route('admin.saches.create') }}" class="btn btn-primary shadow-sm">
-            <i class="bi bi-plus-lg me-1"></i> Thêm sách mới
-        </a>
+        <div class="d-flex align-items-center gap-2">
+            <a href="{{ route('admin.saches.import') }}" class="btn btn-outline-primary shadow-sm">
+                <i class="bi bi-file-earmark-spreadsheet me-1"></i> Nhập sách CSV
+            </a>
+            <a href="{{ route('admin.saches.create') }}" class="btn btn-primary shadow-sm">
+                <i class="bi bi-plus-lg me-1"></i> Thêm sách mới
+            </a>
+        </div>
     </div>
 
     <!-- Filter Card -->

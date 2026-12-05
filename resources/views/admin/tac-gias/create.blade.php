@@ -21,7 +21,7 @@
             </div>
         </div>
         <div class="card-body p-4 p-md-5">
-            <form action="{{ route('admin.tac-gias.store') }}" method="POST">
+            <form action="{{ route('admin.tac-gias.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @include('admin.tac-gias.form', ['submitLabel' => 'Lưu tác giả'])
             </form>

@@ -26,6 +26,8 @@ class TacGiaRequest extends FormRequest
             'ten_tac_gia' => ['required', 'string', 'max:150'],
             'nam_sinh' => ['nullable', 'integer', 'between:1000,'.now()->year],
             'quoc_tich' => ['nullable', 'string', 'max:100'],
+            'hinh_anh' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'xoa_hinh_anh' => ['nullable', 'boolean'],
             'tieu_su' => ['nullable', 'string', 'max:3000'],
         ];
     }
@@ -36,6 +38,8 @@ class TacGiaRequest extends FormRequest
             'ten_tac_gia' => 'tên tác giả',
             'nam_sinh' => 'năm sinh',
             'quoc_tich' => 'quốc tịch',
+            'hinh_anh' => 'ảnh tác giả',
+            'xoa_hinh_anh' => 'xóa ảnh',
             'tieu_su' => 'tiểu sử',
         ];
     }

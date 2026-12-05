@@ -8,6 +8,8 @@ use App\Models\TacGia;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class TacGiaController extends Controller
 {
@@ -62,7 +64,24 @@ class TacGiaController extends Controller
      */
     public function store(TacGiaRequest $request): RedirectResponse
     {
-        $tacGia = TacGia::query()->create($request->validated());
+        $data = $request->validated();
+        unset($data['hinh_anh'], $data['xoa_hinh_anh']);
+
+        $imagePath = $request->file('hinh_anh')?->store('tac-gia', 'public');
+
+        if ($imagePath !== null) {
+            $data['hinh_anh'] = $imagePath;
+        }
+
+        try {
+            $tacGia = TacGia::query()->create($data);
+        } catch (Throwable $exception) {
+            if ($imagePath !== null) {
+                Storage::disk('public')->delete($imagePath);
+            }
+
+            throw $exception;
+        }
 
         return redirect()->route('admin.tac-gias.show', $tacGia)
             ->with('success', 'Đã thêm tác giả thành công.');
@@ -97,7 +116,32 @@ class TacGiaController extends Controller
      */
     public function update(TacGiaRequest $request, TacGia $tacGia): RedirectResponse
     {
-        $tacGia->update($request->validated());
+        $data = $request->validated();
+        $removeImage = (bool) ($data['xoa_hinh_anh'] ?? false);
+        unset($data['hinh_anh'], $data['xoa_hinh_anh']);
+
+        $oldImagePath = $tacGia->hinh_anh;
+        $newImagePath = $request->file('hinh_anh')?->store('tac-gia', 'public');
+
+        if ($newImagePath !== null) {
+            $data['hinh_anh'] = $newImagePath;
+        } elseif ($removeImage) {
+            $data['hinh_anh'] = null;
+        }
+
+        try {
+            $tacGia->update($data);
+        } catch (Throwable $exception) {
+            if ($newImagePath !== null) {
+                Storage::disk('public')->delete($newImagePath);
+            }
+
+            throw $exception;
+        }
+
+        if ($oldImagePath !== null && ($newImagePath !== null || $removeImage)) {
+            Storage::disk('public')->delete($oldImagePath);
+        }
 
         return redirect()->route('admin.tac-gias.show', $tacGia)
             ->with('success', 'Đã cập nhật tác giả thành công.');
@@ -112,7 +156,12 @@ class TacGiaController extends Controller
             return back()->with('error', 'Không thể xóa tác giả đang được gán cho sách.');
         }
 
+        $imagePath = $tacGia->hinh_anh;
         $tacGia->delete();
+
+        if ($imagePath !== null) {
+            Storage::disk('public')->delete($imagePath);
+        }
 
         return redirect()->route('admin.tac-gias.index')
             ->with('success', 'Đã xóa tác giả thành công.');

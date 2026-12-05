@@ -18,6 +18,9 @@ class UserController extends Controller
     {
 
         $keyword = trim((string) $request->input('keyword'));
+        if ($keyword !== '' && class_exists(\Normalizer::class)) {
+            $keyword = \Normalizer::normalize($keyword, \Normalizer::FORM_C) ?: $keyword;
+        }
         $mucDo = (string) $request->input('muc_do');
 
         $query = User::query()
@@ -31,16 +34,13 @@ class UserController extends Controller
                 'phieuPhats as tien_phat_no' => fn ($q) => $q->chuaNop(),
             ], 'tong_tien_phat');
 
-        if ($keyword !== '') {
-            $query->where(function ($q) use ($keyword): void {
-                $q->where('name', 'like', "%{$keyword}%")
-                    ->orWhere('email', 'like', "%{$keyword}%")
-                    ->orWhere('so_dien_thoai', 'like', "%{$keyword}%")
-                    ->orWhere('dia_chi', 'like', "%{$keyword}%");
-            });
-        }
-
         $allUsers = $query->latest('id')->get();
+
+        if ($keyword !== '') {
+            $allUsers = $allUsers
+                ->filter(fn (User $u): bool => $this->matchesKeyword($u, $keyword))
+                ->values();
+        }
 
         // Calculate statistics across all readers
         $stats = [
@@ -123,5 +123,80 @@ class UserController extends Controller
             : "Đã cập nhật ghi chú hồ sơ độc giả {$user->name} thành công.";
 
         return back()->with('success', $statusMsg);
+    }
+
+    private function matchesKeyword(User $user, string $keyword): bool
+    {
+        $keywordNfc = $this->normalizeForSearch($keyword);
+        $keywordAscii = $this->stripVietnameseAccents($keyword);
+        $allowAccentless = $keywordNfc === $keywordAscii
+            || str_replace('đ', 'd', $keywordNfc) === $keywordAscii;
+
+        $fields = [
+            (string) $user->name,
+            (string) $user->email,
+            (string) $user->so_dien_thoai,
+            (string) $user->dia_chi,
+        ];
+
+        $normalizedFields = array_map(fn (string $v): string => $this->normalizeForSearch($v), $fields);
+        $asciiFields = array_map(fn (string $v): string => $this->stripVietnameseAccents($v), $fields);
+
+        foreach ($normalizedFields as $index => $fieldNfc) {
+            if (str_contains($fieldNfc, $keywordNfc)) {
+                return true;
+            }
+
+            if ($allowAccentless && str_contains($asciiFields[$index], $keywordAscii)) {
+                return true;
+            }
+        }
+
+        $words = array_values(array_filter(preg_split('/\s+/u', $keywordNfc) ?: []));
+        if (count($words) <= 1) {
+            return false;
+        }
+
+        $combinedNfc = implode(' ', $normalizedFields);
+        $combinedAscii = implode(' ', $asciiFields);
+
+        foreach ($words as $word) {
+            $wordAscii = $this->stripVietnameseAccents($word);
+            $wordAccentless = $word === $wordAscii
+                || str_replace('đ', 'd', $word) === $wordAscii;
+
+            if (str_contains($combinedNfc, $word)) {
+                continue;
+            }
+
+            if ($wordAccentless && str_contains($combinedAscii, $wordAscii)) {
+                continue;
+            }
+
+            return false;
+        }
+
+        return true;
+    }
+
+    private function normalizeForSearch(string $value): string
+    {
+        $normalized = class_exists(\Normalizer::class)
+            ? (\Normalizer::normalize($value, \Normalizer::FORM_C) ?: $value)
+            : $value;
+
+        return mb_strtolower(trim($normalized), 'UTF-8');
+    }
+
+    private function stripVietnameseAccents(string $value): string
+    {
+        $decomposed = class_exists(\Normalizer::class)
+            ? (\Normalizer::normalize($value, \Normalizer::FORM_D) ?: $value)
+            : $value;
+
+        $stripped = preg_replace('/\p{Mn}+/u', '', $decomposed) ?? $decomposed;
+        $stripped = str_replace(['đ', 'Đ'], ['d', 'd'], $stripped);
+
+        return mb_strtolower(trim($stripped), 'UTF-8');
     }
 }

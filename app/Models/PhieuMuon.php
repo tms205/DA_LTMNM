@@ -30,7 +30,7 @@ class PhieuMuon extends Model
 
     public const HoldingStatuses = [...self::BorrowedStatuses, self::ChoXacNhanTra];
 
-    protected $table = 'phieu_muons';
+    protected $table = 'phieumuon';
 
     protected $fillable = [
         'user_id',

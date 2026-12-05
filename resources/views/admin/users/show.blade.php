@@ -60,20 +60,20 @@
                 @endif
 
                 <!-- 5 Metrics with Vertical Dividers -->
-                <div class="row g-0 text-start border-top pt-3" style="border-color: #edece9 !important;">
-                    <div class="col px-3 border-end" style="border-color: #edece9 !important;">
+                <div class="row g-0 text-start border-top pt-3 clean-metrics-row">
+                    <div class="col px-3 border-end">
                         <div class="small text-secondary mb-1" style="font-size: 0.775rem;">Tổng mượn</div>
                         <div class="h3 fw-bold text-dark mb-0">{{ $lyLich['thong_ke']['tongMuon'] }}</div>
                     </div>
-                    <div class="col px-3 border-end" style="border-color: #edece9 !important;">
+                    <div class="col px-3 border-end">
                         <div class="small text-secondary mb-1" style="font-size: 0.775rem;">Đang giữ</div>
                         <div class="h3 fw-bold text-dark mb-0">{{ $lyLich['thong_ke']['dangGiu'] }}</div>
                     </div>
-                    <div class="col px-3 border-end" style="border-color: #edece9 !important;">
+                    <div class="col px-3 border-end">
                         <div class="small text-secondary mb-1" style="font-size: 0.775rem;">Quá hạn</div>
                         <div class="h3 fw-bold @if($lyLich['thong_ke']['quaHan'] > 0) text-danger @else text-dark @endif mb-0">{{ $lyLich['thong_ke']['quaHan'] }}</div>
                     </div>
-                    <div class="col px-3 border-end" style="border-color: #edece9 !important;">
+                    <div class="col px-3 border-end">
                         <div class="small text-secondary mb-1" style="font-size: 0.775rem;">Số lần bị phạt</div>
                         <div class="h3 fw-bold @if($lyLich['thong_ke']['tongLanViPham'] > 0) text-danger @else text-dark @endif mb-0">{{ $lyLich['thong_ke']['tongLanViPham'] }}</div>
                     </div>
@@ -86,7 +86,7 @@
 
             <!-- Card 2: Tabs & Table Card -->
             <div class="clean-card overflow-hidden">
-                <div class="clean-tabs bg-white">
+                <div class="clean-tabs">
                     <ul class="nav" id="userRecordTabs" role="tablist">
                         <li class="nav-item" role="presentation">
                             <button class="nav-link active" id="loans-tab" data-bs-toggle="tab" data-bs-target="#loans-tab-pane" type="button" role="tab">
@@ -105,21 +105,21 @@
                     <!-- Tab 1: Borrowing History -->
                     <div class="tab-pane fade show active" id="loans-tab-pane" role="tabpanel" tabindex="0">
                         <div class="table-responsive">
-                            <table class="table align-middle mb-0" style="background: transparent;">
+                            <table class="table align-middle mb-0 clean-table" style="background: transparent;">
                                 <thead>
-                                    <tr style="background: #fbfbfa; border-bottom: 1px solid #edece9;">
-                                        <th style="padding: 12px 18px; font-weight: 600; color: #4b5563; font-size: 0.8rem; border: none; width: 85px;">Mã</th>
-                                        <th style="padding: 12px 18px; font-weight: 600; color: #4b5563; font-size: 0.8rem; border: none;">Cuốn sách</th>
-                                        <th style="padding: 12px 18px; font-weight: 600; color: #4b5563; font-size: 0.8rem; border: none;">Ngày mượn</th>
-                                        <th style="padding: 12px 18px; font-weight: 600; color: #4b5563; font-size: 0.8rem; border: none;">Hạn trả</th>
-                                        <th style="padding: 12px 18px; font-weight: 600; color: #4b5563; font-size: 0.8rem; border: none;">Ngày trả</th>
-                                        <th style="padding: 12px 18px; font-weight: 600; color: #4b5563; font-size: 0.8rem; border: none;">Trạng thái</th>
-                                        <th style="padding: 12px 18px; border: none; width: 75px;"></th>
+                                    <tr>
+                                        <th style="padding: 12px 18px; font-weight: 600; font-size: 0.8rem; width: 85px;">Mã</th>
+                                        <th style="padding: 12px 18px; font-weight: 600; font-size: 0.8rem;">Cuốn sách</th>
+                                        <th style="padding: 12px 18px; font-weight: 600; font-size: 0.8rem;">Ngày mượn</th>
+                                        <th style="padding: 12px 18px; font-weight: 600; font-size: 0.8rem;">Hạn trả</th>
+                                        <th style="padding: 12px 18px; font-weight: 600; font-size: 0.8rem;">Ngày trả</th>
+                                        <th style="padding: 12px 18px; font-weight: 600; font-size: 0.8rem;">Trạng thái</th>
+                                        <th style="padding: 12px 18px; width: 75px;"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @forelse ($user->phieuMuons as $pm)
-                                        <tr style="border-bottom: 1px solid #f3f4f6;">
+                                        <tr>
                                             <td style="padding: 14px 18px; font-size: 0.85rem;" class="font-monospace text-dark fw-bold">
                                                 PM-{{ $pm->id }}
                                             </td>
@@ -169,21 +169,21 @@
                     <!-- Tab 2: Penalty Tickets -->
                     <div class="tab-pane fade" id="fines-tab-pane" role="tabpanel" tabindex="0">
                         <div class="table-responsive">
-                            <table class="table align-middle mb-0" style="background: transparent;">
+                            <table class="table align-middle mb-0 clean-table" style="background: transparent;">
                                 <thead>
-                                    <tr style="background: #fbfbfa; border-bottom: 1px solid #edece9;">
-                                        <th style="padding: 12px 18px; font-weight: 600; color: #4b5563; font-size: 0.8rem; border: none;">Mã phạt</th>
-                                        <th style="padding: 12px 18px; font-weight: 600; color: #4b5563; font-size: 0.8rem; border: none;">Sách vi phạm</th>
-                                        <th style="padding: 12px 18px; font-weight: 600; color: #4b5563; font-size: 0.8rem; border: none;">Số ngày trễ</th>
-                                        <th style="padding: 12px 18px; font-weight: 600; color: #4b5563; font-size: 0.8rem; border: none;">Tiền phạt</th>
-                                        <th style="padding: 12px 18px; font-weight: 600; color: #4b5563; font-size: 0.8rem; border: none;">Trạng thái</th>
-                                        <th style="padding: 12px 18px; font-weight: 600; color: #4b5563; font-size: 0.8rem; border: none;">Ngày nộp</th>
-                                        <th style="padding: 12px 18px; border: none; width: 75px;"></th>
+                                    <tr>
+                                        <th style="padding: 12px 18px; font-weight: 600; font-size: 0.8rem;">Mã phạt</th>
+                                        <th style="padding: 12px 18px; font-weight: 600; font-size: 0.8rem;">Sách vi phạm</th>
+                                        <th style="padding: 12px 18px; font-weight: 600; font-size: 0.8rem;">Số ngày trễ</th>
+                                        <th style="padding: 12px 18px; font-weight: 600; font-size: 0.8rem;">Tiền phạt</th>
+                                        <th style="padding: 12px 18px; font-weight: 600; font-size: 0.8rem;">Trạng thái</th>
+                                        <th style="padding: 12px 18px; font-weight: 600; font-size: 0.8rem;">Ngày nộp</th>
+                                        <th style="padding: 12px 18px; width: 75px;"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @forelse ($user->phieuPhats as $pp)
-                                        <tr style="border-bottom: 1px solid #f3f4f6;">
+                                        <tr>
                                             <td style="padding: 14px 18px; font-size: 0.85rem;" class="font-monospace text-danger fw-bold">#PP-{{ $pp->id }}</td>
                                             <td style="padding: 14px 18px;" class="fw-semibold text-dark">{{ $pp->phieuMuon->sach->ten_sach ?? '' }}</td>
                                             <td style="padding: 14px 18px;"><span class="pill-status pill-status-danger">{{ $pp->so_ngay_qua_han }} ngày</span></td>
@@ -222,9 +222,7 @@
             <!-- Personal Info Card -->
             <div class="clean-card p-4 mb-4">
                 <div class="d-flex align-items-center gap-3 mb-4">
-                    <div class="clean-avatar" style="width: 44px; height: 44px; font-size: 1.15rem;">
-                        {{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}
-                    </div>
+                    <x-user-avatar :user="$user" :size="44" class="clean-avatar" />
                     <div>
                         <h6 class="fw-bold text-dark mb-0" style="font-size: 1.05rem;">{{ $user->name }}</h6>
                         <span class="text-secondary small">Độc giả thư viện</span>
@@ -278,8 +276,8 @@
                         <textarea name="ghi_chu_thu_thu" 
                                   id="ghi_chu_thu_thu" 
                                   rows="4" 
-                                  class="form-control" 
-                                  style="border-radius: 8px; border-color: #e5e7eb; font-size: 0.875rem; padding: 12px;"
+                                  class="form-control clean-input" 
+                                  style="font-size: 0.875rem; padding: 12px;"
                                   placeholder="Ví dụ: Độc giả tích cực, thường xuyên đọc sách nghiên cứu.">{{ old('ghi_chu_thu_thu', $user->ghi_chu_thu_thu) }}</textarea>
                     </div>
 
@@ -310,8 +308,8 @@
                         <input type="text" 
                                name="ly_do_khoa" 
                                id="ly_do_khoa" 
-                               class="form-control" 
-                               style="border-radius: 8px; font-size: 0.85rem;"
+                               class="form-control clean-input" 
+                               style="font-size: 0.85rem;"
                                value="{{ old('ly_do_khoa', $user->ly_do_khoa) }}" 
                                placeholder="Ví dụ: Chưa hoàn trả sách đã mượn nhiều tháng">
                     </div>

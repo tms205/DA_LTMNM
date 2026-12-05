@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             TacGiaSeeder::class,
             SachSeeder::class,
             PhieuMuonSeeder::class,
+            DanhGiaSeeder::class,
         ]);
     }
 }

@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\LoanReminderController as AdminLoanReminderContro
 use App\Http\Controllers\Admin\PhieuMuonController as AdminPhieuMuonController;
 use App\Http\Controllers\Admin\PhieuPhatController as AdminPhieuPhatController;
 use App\Http\Controllers\Admin\SachController as AdminSachController;
+use App\Http\Controllers\Admin\SachImportController as AdminSachImportController;
 use App\Http\Controllers\Admin\TacGiaController as AdminTacGiaController;
 use App\Http\Controllers\Admin\TheLoaiController as AdminTheLoaiController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Auth\EmailOtpPasswordResetController;
 use App\Http\Controllers\Auth\GoogleOtpPasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\DanhGiaController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
@@ -73,6 +75,9 @@ Route::middleware('auth')->group(function (): void {
         Route::patch('/{notification}/doc', [NotificationController::class, 'read'])->whereUuid('notification')->name('read');
     });
 
+    Route::post('/sach/{sach}/danh-gia', [DanhGiaController::class, 'store'])->name('danh-gias.store');
+    Route::delete('/danh-gia/{danhGia}', [DanhGiaController::class, 'destroy'])->name('danh-gias.destroy');
+
     Route::prefix('tai-khoan')->name('user.')->middleware('role:user')->group(function (): void {
         Route::get('/dang-ky-muon', [CatalogController::class, 'index'])->name('borrow.index');
         Route::post('/lich-su-muon', [UserPhieuMuonController::class, 'store'])->name('phieu-muons.store');
@@ -85,6 +90,8 @@ Route::middleware('auth')->group(function (): void {
     Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function (): void {
         Route::get('cau-hinh', [LibrarySettingsController::class, 'edit'])->name('library-settings.edit');
         Route::put('cau-hinh', [LibrarySettingsController::class, 'update'])->name('library-settings.update');
+        Route::get('dia-chi', [LibrarySettingsController::class, 'editLocation'])->name('library-location.edit');
+        Route::put('dia-chi', [LibrarySettingsController::class, 'updateLocation'])->name('library-location.update');
         Route::get('nhac-han-tra', [AdminLoanReminderController::class, 'index'])
             ->name('loan-reminders.index');
         Route::post('nhac-han-tra/gui', [AdminLoanReminderController::class, 'store'])
@@ -93,6 +100,13 @@ Route::middleware('auth')->group(function (): void {
             ->parameters(['tac-gias' => 'tacGia']);
         Route::resource('the-loais', AdminTheLoaiController::class)
             ->parameters(['the-loais' => 'theLoai']);
+        Route::get('saches/tra-cuu-api', [AdminSachController::class, 'lookupExternal'])
+            ->name('saches.lookup-api');
+        Route::get('saches/import', [AdminSachImportController::class, 'showImportForm'])->name('saches.import');
+        Route::post('saches/import/preview', [AdminSachImportController::class, 'preview'])->name('saches.import.preview');
+        Route::post('saches/import/execute', [AdminSachImportController::class, 'execute'])->name('saches.import.execute');
+        Route::post('saches/import/cancel', [AdminSachImportController::class, 'cancel'])->name('saches.import.cancel');
+        Route::get('saches/sample/{filename}', [AdminSachImportController::class, 'downloadSample'])->name('saches.sample');
         Route::resource('saches', AdminSachController::class)
             ->parameters(['saches' => 'sach']);
         Route::patch('phieu-muons/{phieuMuon}/tra-sach', [AdminPhieuMuonController::class, 'traSach'])

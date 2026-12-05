@@ -106,9 +106,9 @@
                             <i class="bi bi-sliders" aria-hidden="true"></i>
                             <span>Cấu hình hệ thống</span>
                         </a>
-                        <a href="{{ route('catalog.index') }}" class="workspace-nav-link @if(request()->routeIs('catalog.*')) active @endif" title="Khám phá sách">
-                            <i class="bi bi-compass" aria-hidden="true"></i>
-                            <span>Khám phá sách</span>
+                        <a href="{{ route('admin.library-location.edit') }}" class="workspace-nav-link @if(request()->routeIs('admin.library-location.*')) active @endif" title="Địa chỉ">
+                            <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                            <span>Địa chỉ</span>
                         </a>
                     </div>
 
@@ -123,7 +123,7 @@
 
                 <div class="workspace-sidebar-bottom">
                     <div class="workspace-user">
-                        <span class="avatar">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
+                        <x-user-avatar :user="auth()->user()" :size="36" class="avatar" />
                         <div>
                             <strong>{{ auth()->user()->name }}</strong>
                             <small>{{ auth()->user()->email }}</small>

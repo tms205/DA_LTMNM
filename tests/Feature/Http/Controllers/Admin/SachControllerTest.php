@@ -36,11 +36,11 @@ class SachControllerTest extends TestCase
         $sach = Sach::query()->where('ten_sach', 'Dế Mèn phiêu lưu ký')->firstOrFail();
 
         $response->assertRedirect(route('admin.saches.show', $sach));
-        $this->assertDatabaseHas('saches', [
+        $this->assertDatabaseHas('sach', [
             'id' => $sach->id,
             'so_luong' => 5,
         ]);
-        $this->assertDatabaseHas('sach_tac_gia', [
+        $this->assertDatabaseHas('sachtacgia', [
             'sach_id' => $sach->id,
             'tac_gia_id' => $tacGia->id,
         ]);
@@ -54,7 +54,7 @@ class SachControllerTest extends TestCase
         $response = $this->actingAs($admin)->post(route('admin.saches.store'), []);
 
         $response->assertSessionHasErrors(['ten_sach', 'the_loai_id', 'so_luong', 'tac_gia_ids']);
-        $this->assertDatabaseCount('saches', 0);
+        $this->assertDatabaseCount('sach', 0);
     }
 
     public function test_cover_rejects_non_image_upload(): void
@@ -73,6 +73,71 @@ class SachControllerTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors('hinh_anh');
-        $this->assertDatabaseCount('saches', 0);
+        $this->assertDatabaseCount('sach', 0);
+    }
+
+    public function test_admin_can_create_book_with_up_to_four_authors(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $theLoai = TheLoai::factory()->create();
+        $tacGias = TacGia::factory()->count(4)->create();
+
+        $response = $this->actingAs($admin)->post(route('admin.saches.store'), [
+            'ten_sach' => 'Sách 4 tác giả',
+            'the_loai_id' => $theLoai->id,
+            'tac_gia_ids' => $tacGias->pluck('id')->all(),
+            'so_luong' => 10,
+        ]);
+
+        $sach = Sach::query()->where('ten_sach', 'Sách 4 tác giả')->firstOrFail();
+        $response->assertRedirect(route('admin.saches.show', $sach));
+        $this->assertCount(4, $sach->tacGias);
+    }
+
+    public function test_book_creation_rejects_more_than_four_authors(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $theLoai = TheLoai::factory()->create();
+        $tacGias = TacGia::factory()->count(5)->create();
+
+        $response = $this->actingAs($admin)->post(route('admin.saches.store'), [
+            'ten_sach' => 'Sách 5 tác giả',
+            'the_loai_id' => $theLoai->id,
+            'tac_gia_ids' => $tacGias->pluck('id')->all(),
+            'so_luong' => 10,
+        ]);
+
+        $response->assertSessionHasErrors('tac_gia_ids');
+    }
+
+    public function test_book_creation_rejects_duplicate_authors(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $theLoai = TheLoai::factory()->create();
+        $tacGia = TacGia::factory()->create();
+
+        $response = $this->actingAs($admin)->post(route('admin.saches.store'), [
+            'ten_sach' => 'Sách trùng tác giả',
+            'the_loai_id' => $theLoai->id,
+            'tac_gia_ids' => [$tacGia->id, $tacGia->id],
+            'so_luong' => 10,
+        ]);
+
+        $response->assertSessionHasErrors('tac_gia_ids.0');
+    }
+
+    public function test_author_picker_modal_renders_with_enhanced_cards_and_checkboxes(): void
+    {
+        $admin = User::factory()->admin()->create();
+        TheLoai::factory()->create();
+        TacGia::factory()->count(3)->create();
+
+        $response = $this->actingAs($admin)->get(route('admin.saches.create'));
+
+        $response->assertOk();
+        $response->assertSee('authorPickerModal', false);
+        $response->assertSee('author-picker-card', false);
+        $response->assertSee('author-custom-checkbox', false);
+        $response->assertSee('modalApplyBtn', false);
     }
 }

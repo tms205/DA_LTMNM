@@ -22,7 +22,7 @@
             </div>
         </div>
         <div class="card-body p-4 p-md-5">
-            <form action="{{ route('admin.tac-gias.update', $tacGia) }}" method="POST">
+            <form action="{{ route('admin.tac-gias.update', $tacGia) }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 @include('admin.tac-gias.form', ['submitLabel' => 'Cập nhật tác giả'])

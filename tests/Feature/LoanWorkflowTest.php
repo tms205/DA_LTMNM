@@ -70,14 +70,14 @@ class LoanWorkflowTest extends TestCase
 
         $this->actingAs($reader)->post(route('user.phieu-muons.store'), ['book_ids' => [$available[0]->id, $unavailable->id]])
             ->assertSessionHasErrors('book_ids');
-        $this->assertDatabaseCount('phieu_muons', 0);
+        $this->assertDatabaseCount('phieumuon', 0);
 
         $this->post(route('user.phieu-muons.store'), ['book_ids' => $available->modelKeys()])->assertRedirect();
-        $this->assertDatabaseCount('phieu_muons', 2);
+        $this->assertDatabaseCount('phieumuon', 2);
         $this->assertSame(1, $admin->notifications()->count());
 
         $this->post(route('user.phieu-muons.store'), ['book_ids' => [$available[0]->id]])->assertSessionHasErrors('book_ids');
-        $this->assertDatabaseCount('phieu_muons', 2);
+        $this->assertDatabaseCount('phieumuon', 2);
     }
 
     public function test_admin_cannot_approve_two_requests_for_the_last_copy_and_can_reject_the_other(): void
@@ -233,7 +233,7 @@ class LoanWorkflowTest extends TestCase
         $this->postJson(route('user.phieu-muons.store'), ['book_ids' => [$book->id]])->assertServiceUnavailable();
         $this->post(route('logout'))->assertRedirect();
         $this->get(route('login'))->assertOk();
-        $this->assertDatabaseCount('phieu_muons', 0);
+        $this->assertDatabaseCount('phieumuon', 0);
 
         $this->actingAs($admin)->put(route('admin.library-settings.update'), [...$settings, 'maintenance_enabled' => false])->assertRedirect();
         $this->actingAs($reader)->get(route('catalog.index'))->assertOk();

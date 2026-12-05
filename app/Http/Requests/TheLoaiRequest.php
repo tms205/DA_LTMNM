@@ -28,7 +28,7 @@ class TheLoaiRequest extends FormRequest
                 'required',
                 'string',
                 'max:100',
-                Rule::unique('the_loais')->ignore($this->route('theLoai')),
+                Rule::unique('theloai')->ignore($this->route('theLoai')),
             ],
             'mo_ta' => ['nullable', 'string', 'max:2000'],
         ];

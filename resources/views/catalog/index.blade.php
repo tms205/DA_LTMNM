@@ -70,5 +70,9 @@
             @include('catalog.partials.book-grid')
         </div>
     </section>
+
+    @if (! $selectingBooks)
+        <x-library-location-map />
+    @endif
 </div>
 @endsection

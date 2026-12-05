@@ -26,7 +26,7 @@
                 <div class="position-relative w-100" style="max-width: 280px;">
                     <div class="book-preview rounded-2 overflow-hidden border" data-book-preview>
                         <div data-book-flat><x-book-cover :sach="$sach" class="w-100" /></div>
-                        <div id="book-3d-viewer" data-cover-url="{{ $sach->hinh_anh ? Storage::disk('public')->url($sach->hinh_anh) : '' }}"
+                        <div id="book-3d-viewer" data-cover-url="{{ $sach->hinh_anh_url ?? '' }}"
                              data-title="{{ $sach->ten_sach }}" data-author="{{ $sach->tacGias->pluck('ten_tac_gia')->join(', ') }}"
                              data-tone="{{ ($sach->id % 3) + 1 }}" hidden></div>
                     </div>
@@ -164,5 +164,100 @@
             </div>
         </div>
     </div>
+
+    <!-- Book Reviews & Ratings (AJAX) -->
+    <section class="card mt-4 book-reviews-card" id="danh-gia-sach" aria-labelledby="reviews-section-title">
+        <div class="card-header py-3 px-4 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+            <div>
+                <div class="section-label mb-1">
+                    <i class="bi bi-chat-square-quote me-1" aria-hidden="true"></i> CẢM NHẬN ĐỘC GIẢ
+                </div>
+                <h2 id="reviews-section-title" class="h5 fw-bold text-dark mb-0">Đánh giá &amp; Nhận xét</h2>
+            </div>
+            <div class="review-summary-pill d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 border">
+                <span class="fw-bold fs-5 text-dark" id="review-average-score">{{ number_format($ratingAverage, 1) }}</span>
+                <span class="review-stars" id="review-average-stars" aria-hidden="true">
+                    @for ($i = 1; $i <= 5; $i++)
+                        <i class="bi {{ $i <= round($ratingAverage) ? 'bi-star-fill is-filled' : 'bi-star' }}"></i>
+                    @endfor
+                </span>
+                <span class="small text-muted" id="review-total-count">{{ $ratingCount }} đánh giá</span>
+            </div>
+        </div>
+
+        <div class="card-body p-4">
+            @auth
+                <form id="book-review-form"
+                      action="{{ route('danh-gias.store', $sach) }}"
+                      method="POST"
+                      class="review-composer p-3 p-md-4 rounded-3 border mb-4"
+                      data-ajax-form
+                      data-current-user-id="{{ auth()->id() }}">
+                    @csrf
+                    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-3">
+                        <label class="fw-semibold text-dark mb-0">
+                            {{ $userReview ? 'Cập nhật đánh giá của bạn' : 'Viết đánh giá của bạn' }}
+                        </label>
+                        <div class="star-rating-picker" role="radiogroup" aria-label="Chọn số sao từ 1 đến 5">
+                            @php
+                                $selectedStars = (int) old('so_sao', $userReview?->so_sao ?? 5);
+                            @endphp
+                            @for ($star = 5; $star >= 1; $star--)
+                                <input type="radio"
+                                       id="review-star-{{ $star }}"
+                                       name="so_sao"
+                                       value="{{ $star }}"
+                                       @checked($selectedStars === $star)>
+                                <label for="review-star-{{ $star }}" title="{{ $star }} sao" aria-label="{{ $star }} sao">
+                                    <i class="bi bi-star-fill" aria-hidden="true"></i>
+                                </label>
+                            @endfor
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="review-content" class="visually-hidden">Nội dung nhận xét</label>
+                        <textarea id="review-content"
+                                  name="noi_dung"
+                                  rows="3"
+                                  class="form-control @error('noi_dung') is-invalid @enderror"
+                                  placeholder="Chia sẻ cảm nhận của bạn về nội dung, cách trình bày hoặc chất lượng cuốn sách này...">{{ old('noi_dung', $userReview?->noi_dung ?? '') }}</textarea>
+                        <div id="review-form-error" class="invalid-feedback @if($errors->has('so_sao') || $errors->has('noi_dung')) d-block @else d-none @endif">
+                            {{ $errors->first('so_sao') ?: $errors->first('noi_dung') }}
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+                        <div id="review-form-feedback" class="small d-none" aria-live="polite"></div>
+                        <button type="submit" id="review-submit-btn" class="btn btn-primary ms-sm-auto">
+                            <i class="bi bi-send me-1" aria-hidden="true"></i>
+                            <span>{{ $userReview ? 'Cập nhật đánh giá' : 'Gửi đánh giá' }}</span>
+                        </button>
+                    </div>
+                </form>
+            @else
+                <div class="review-guest-banner p-3 rounded-3 border mb-4 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+                    <div class="small text-secondary">
+                        <i class="bi bi-info-circle text-primary me-1" aria-hidden="true"></i>
+                        Đăng nhập bằng tài khoản bạn đọc để gửi bình luận và chấm sao cho cuốn sách này.
+                    </div>
+                    <a href="{{ route('login') }}" class="btn btn-outline-primary btn-sm flex-shrink-0">
+                        <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i> Đăng nhập
+                    </a>
+                </div>
+            @endauth
+
+            <div id="review-list" class="d-flex flex-column gap-3" aria-live="polite">
+                @foreach ($sach->danhGias as $danhGia)
+                    @include('catalog.partials.review-item', ['danhGia' => $danhGia])
+                @endforeach
+            </div>
+
+            <div id="review-empty-state" class="text-center py-4 text-muted @if($ratingCount > 0) d-none @endif">
+                <i class="bi bi-chat-dots fs-2 d-block mb-2" aria-hidden="true"></i>
+                <p class="mb-0 small">Chưa có đánh giá nào cho cuốn sách này. Hãy là người đầu tiên chia sẻ cảm nhận!</p>
+            </div>
+        </div>
+    </section>
 </div>
 @endsection

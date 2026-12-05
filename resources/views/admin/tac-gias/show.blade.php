@@ -17,9 +17,7 @@
         <div class="card-body p-4">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="user-avatar" style="width: 3.5rem; height: 3.5rem; font-size: 1.5rem; background: linear-gradient(135deg, #1abb9c, #169f85);">
-                        {{ mb_strtoupper(mb_substr($tacGia->ten_tac_gia, 0, 1)) }}
-                    </div>
+                    <x-author-avatar :author="$tacGia" size="72" />
                     <div>
                         <div class="section-label mb-1">Hồ sơ tác giả</div>
                         <h1 class="page-heading h3 mb-1 text-dark">{{ $tacGia->ten_tac_gia }}</h1>

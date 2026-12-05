@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -19,6 +20,7 @@ class User extends Authenticatable
         'so_dien_thoai',
         'dia_chi',
         'ngay_sinh',
+        'avatar',
         'password',
         'google2fa_secret',
         'ghi_chu_thu_thu',
@@ -47,6 +49,36 @@ class User extends Authenticatable
     public function phieuPhats(): HasMany
     {
         return $this->hasMany(PhieuPhat::class);
+    }
+
+    public function notifications(): MorphMany
+    {
+        return $this->morphMany(Notification::class, 'notifiable')->latest();
+    }
+
+    public function danhGias(): HasMany
+    {
+        return $this->hasMany(DanhGia::class)->latest();
+    }
+
+    public function getAvatarUrlAttribute(): ?string
+    {
+        if (! $this->avatar) {
+            return null;
+        }
+
+        if (str_starts_with($this->avatar, 'http://') || str_starts_with($this->avatar, 'https://')) {
+            return $this->avatar;
+        }
+
+        return asset('storage/'.ltrim($this->avatar, '/'));
+    }
+
+    public function getInitialsAttribute(): string
+    {
+        $initial = mb_strtoupper(mb_substr(trim((string) $this->name), 0, 1));
+
+        return $initial !== '' ? $initial : '?';
     }
 
     public function isAdmin(): bool

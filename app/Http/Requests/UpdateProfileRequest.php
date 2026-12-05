@@ -27,6 +27,8 @@ class UpdateProfileRequest extends FormRequest
             'so_dien_thoai' => ['nullable', 'string', 'max:20', 'regex:/^(0[3|5|7|8|9])[0-9]{8}$/'],
             'dia_chi' => ['nullable', 'string', 'max:255'],
             'ngay_sinh' => ['nullable', 'date', 'before:today'],
+            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'xoa_avatar' => ['nullable', 'boolean'],
         ];
     }
 
@@ -45,6 +47,9 @@ class UpdateProfileRequest extends FormRequest
             'dia_chi.max' => 'Địa chỉ không được vượt quá 255 ký tự.',
             'ngay_sinh.date' => 'Ngày sinh không hợp lệ.',
             'ngay_sinh.before' => 'Ngày tháng năm sinh phải trước ngày hôm nay.',
+            'avatar.image' => 'Ảnh đại diện phải là tệp hình ảnh hợp lệ.',
+            'avatar.mimes' => 'Ảnh đại diện chỉ hỗ trợ định dạng JPG, JPEG, PNG hoặc WebP.',
+            'avatar.max' => 'Dung lượng ảnh đại diện tối đa là 2 MB.',
         ];
     }
 }

@@ -163,7 +163,7 @@ class AdminUserManagementTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors(['user_id']);
-        $this->assertDatabaseMissing('phieu_muons', [
+        $this->assertDatabaseMissing('phieumuon', [
             'user_id' => $user->id,
             'sach_id' => $sach2->id,
         ]);
@@ -270,5 +270,46 @@ class AdminUserManagementTest extends TestCase
         $response = $this->actingAs($user)->get(route('admin.users.index'));
 
         $response->assertForbidden();
+    }
+
+    public function test_admin_search_matches_semi_decomposed_unicode_and_accentless_reader_names(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        User::factory()->docGia()->create([
+            'name' => 'Nguyễn Trọng Mạnh',
+            'email' => 'manh.nfc@example.com',
+        ]);
+
+        User::factory()->docGia()->create([
+            'name' => "Nguy\u{00EA}\u{0303}n Tha\u{0300}nh V\u{0103}n",
+            'email' => 'van.nfd@example.com',
+        ]);
+
+        User::factory()->docGia()->create([
+            'name' => 'Trần Thị Khác',
+            'email' => 'khac@example.com',
+        ]);
+
+        // Semi-decomposed Unicode query ("Nguyễn Trọng Mạnh") finds NFC record
+        $this->actingAs($admin)
+            ->get(route('admin.users.index', ['keyword' => "Nguy\u{00EA}\u{0303}n Tro\u{0323}ng Ma\u{0323}nh"]))
+            ->assertOk()
+            ->assertSee('manh.nfc@example.com')
+            ->assertDontSee('khac@example.com');
+
+        // NFC query ("Nguyễn Thành Văn") finds semi-decomposed DB record
+        $this->actingAs($admin)
+            ->get(route('admin.users.index', ['keyword' => 'Nguyễn Thành Văn']))
+            ->assertOk()
+            ->assertSee('van.nfd@example.com')
+            ->assertDontSee('khac@example.com');
+
+        // Accentless query ("nguyen trong manh") finds accented DB record
+        $this->actingAs($admin)
+            ->get(route('admin.users.index', ['keyword' => 'nguyen trong manh']))
+            ->assertOk()
+            ->assertSee('manh.nfc@example.com')
+            ->assertDontSee('khac@example.com');
     }
 }

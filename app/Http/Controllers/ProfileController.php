@@ -7,7 +7,9 @@ use App\Services\GoogleAuthenticatorService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Throwable;
 
 class ProfileController extends Controller
 {
@@ -45,7 +47,37 @@ class ProfileController extends Controller
     public function update(UpdateProfileRequest $request): RedirectResponse
     {
         $user = $request->user();
-        $user->update($request->validated());
+        $data = $request->validated();
+        $removeAvatar = (bool) ($data['xoa_avatar'] ?? false);
+        unset($data['avatar'], $data['xoa_avatar']);
+
+        $oldAvatar = $user->avatar;
+        $newAvatar = $request->file('avatar')?->store('avatars', 'public');
+
+        if ($newAvatar !== null) {
+            $data['avatar'] = $newAvatar;
+        } elseif ($removeAvatar) {
+            $data['avatar'] = null;
+        }
+
+        try {
+            $user->update($data);
+        } catch (Throwable $exception) {
+            if ($newAvatar !== null) {
+                Storage::disk('public')->delete($newAvatar);
+            }
+
+            throw $exception;
+        }
+
+        if (
+            $oldAvatar !== null
+            && ! str_starts_with($oldAvatar, 'http://')
+            && ! str_starts_with($oldAvatar, 'https://')
+            && ($newAvatar !== null || $removeAvatar)
+        ) {
+            Storage::disk('public')->delete($oldAvatar);
+        }
 
         return redirect()->route('profile.edit', ['tab' => 'info'])
             ->with('success', 'Thông tin cá nhân đã được cập nhật thành công!');

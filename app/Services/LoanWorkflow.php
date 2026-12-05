@@ -196,7 +196,7 @@ class LoanWorkflow
         $holding = $book->phieuMuonsDangMuon()
             ->when($exceptLoanId !== null, fn ($query) => $query->whereKeyNot($exceptLoanId))
             ->lockForUpdate()
-            ->pluck('phieu_muons.id')
+            ->pluck('phieumuon.id')
             ->count();
 
         if ($holding >= $book->so_luong) {

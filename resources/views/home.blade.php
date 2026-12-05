@@ -384,6 +384,8 @@
                 </div>
             @endif
         </section>
+
+        <x-library-location-map />
     </div>
 @endif
 @endsection

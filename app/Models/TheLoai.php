@@ -10,7 +10,7 @@ class TheLoai extends Model
 {
     use HasFactory;
 
-    protected $table = 'the_loais';
+    protected $table = 'theloai';
 
     protected $fillable = [
         'ten_the_loai',

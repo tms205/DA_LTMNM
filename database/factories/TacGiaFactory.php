@@ -21,6 +21,7 @@ class TacGiaFactory extends Factory
             'ten_tac_gia' => fake()->name(),
             'nam_sinh' => fake()->numberBetween(1940, 2000),
             'quoc_tich' => 'Việt Nam',
+            'hinh_anh' => null,
             'tieu_su' => fake()->sentence(),
         ];
     }

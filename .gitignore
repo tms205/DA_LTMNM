@@ -7,7 +7,9 @@
 .phpunit.result.cache
 /.codex
 /.agents
+/.agents/skills
 /.claude
+/.claude/skills
 /.cursor/
 /.idea
 /.nova
@@ -22,7 +24,6 @@
 /public/storage
 /storage/*.key
 /storage/pail
-/vendor
 _ide_helper.php
 Homestead.json
 Homestead.yaml
