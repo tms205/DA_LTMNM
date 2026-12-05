@@ -1,0 +1,97 @@
+classDiagram
+    class User {
+      #array fillable
+      +phieuMuons() HasMany
+      +phieuPhats() HasMany
+      +notifications() MorphMany
+      +danhGias() HasMany
+      +isAdmin() bool
+      +isUser() bool
+      +hasGoogle2Fa() bool
+      +danhGiaLyLich() array
+    }
+    class TheLoai {
+      +saches() HasMany
+    }
+    class TacGia {
+      +saches() BelongsToMany
+    }
+    class Sach {
+      +theLoai() BelongsTo
+      +tacGias() BelongsToMany
+      +phieuMuons() HasMany
+      +phieuMuonsDangMuon() HasMany
+      +danhGias() HasMany
+      +scopeTimKiem() Builder
+      +getSoLuongConLaiAttribute() int
+    }
+    class PhieuMuon {
+      +ChoDuyet
+      +DangMuon
+      +QuaHan
+      +ChoXacNhanTra
+      +DaTra
+      +TuChoi
+      +user() BelongsTo
+      +sach() BelongsTo
+      +phieuPhat() HasOne
+      +kiemTraVaTaoPhieuPhat() ?PhieuPhat
+    }
+    class PhieuPhat {
+      +TIEN_PHAT_CO_BAN = 3000
+      +TIEN_PHAT_TANG_CUONG = 5000
+      +MOC_NGAY_TANG_CUONG = 10
+      +MOC_NGAY_CAM_MUON = 20
+      +tinhTienPhat(int)$ array
+      +xacNhanNop(?User, ?string) void
+    }
+    class DanhGia {
+      +user() BelongsTo
+      +sach() BelongsTo
+    }
+    class Notification
+    class LoanWorkflow {
+      -LibrarySettings settings
+      +requestLoans(User, array) void
+      +approve(PhieuMuon) void
+      +reject(PhieuMuon, string) void
+      +requestReturn(User, PhieuMuon) void
+      +rejectReturn(PhieuMuon, string) void
+      +confirmReturn(PhieuMuon) ?PhieuPhat
+    }
+    class LibrarySettings {
+      +current() stdClass
+      +update(array) void
+      +location() array
+    }
+    class ExternalBookLookupService {
+      +search(string, int) array
+    }
+    class BookCsvImportService {
+      +MAX_ROWS = 1000
+      +stageUploadedFile() array
+      +parseAndValidate(string) array
+      +executeImport(string) array
+    }
+    class GoogleAuthenticatorService {
+      +generateSecret(int) string
+      +verifyCode(string, string, int) bool
+    }
+    class LoanDueReminderService {
+      +eligibleUserIds() array
+      +readerGroups() array
+      +sendToReaders(array, bool) array
+    }
+    TheLoai "1" --> "0..*" Sach
+    Sach "0..*" -- "0..*" TacGia
+    User "1" --> "0..*" PhieuMuon
+    Sach "1" --> "0..*" PhieuMuon
+    PhieuMuon "1" --> "0..1" PhieuPhat
+    User "1" --> "0..*" PhieuPhat : user_id
+    User "0..1" --> "0..*" PhieuPhat : nguoi_thu_id
+    User "1" --> "0..*" DanhGia
+    Sach "1" --> "0..*" DanhGia
+    User "1" ..> "0..*" Notification : MorphMany
+    LoanWorkflow --> LibrarySettings
+    LoanWorkflow ..> PhieuMuon
+    LoanWorkflow ..> PhieuPhat

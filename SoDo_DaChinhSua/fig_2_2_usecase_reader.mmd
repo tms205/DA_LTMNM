@@ -1,0 +1,24 @@
+flowchart LR
+    Reader([Độc giả])
+    subgraph READER[Phân hệ Độc giả & Xác thực]
+      U1((Tìm kiếm / Lọc danh mục AJAX))
+      U2((Đăng ký & Xác thực Email OTP / Google 2FA))
+      U3((Khôi phục mật khẩu OTP / 2FA))
+      U4((Quản lý Hồ sơ & Upload Avatar))
+      U5((Đăng ký mượn sách trực tuyến))
+      U6((Theo dõi Tủ sách & Yêu cầu trả))
+      U7((Xem Phiếu phạt & Thông báo))
+      E1((Bình luận & Chấm sao AJAX))
+      I1((Kiểm tra điều kiện lý lịch & tồn kho))
+      I2((Thông báo Thủ thư notifyAdmins))
+    end
+    Reader --- U1
+    Reader --- U2
+    Reader --- U3
+    Reader --- U4
+    Reader --- U5
+    Reader --- U6
+    Reader --- U7
+    E1 -. "<<extend>>" .-> U1
+    U5 -. "<<include>>" .-> I1
+    U5 -. "<<include>>" .-> I2

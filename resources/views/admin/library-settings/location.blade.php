@@ -41,7 +41,15 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label" for="library_address">Địa chỉ hiển thị <span class="text-danger">*</span></label>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                            <label class="form-label mb-0" for="library_address">Địa chỉ hiển thị <span class="text-danger">*</span></label>
+                            <button type="button"
+                                    id="btn-detect-current-location"
+                                    data-reverse-url="{{ route('admin.library-location.reverse-geocode') }}"
+                                    class="btn btn-outline-success btn-sm">
+                                <i class="bi bi-crosshair me-1" aria-hidden="true"></i> Lấy vị trí hiện tại
+                            </button>
+                        </div>
                         <input type="text"
                                id="library_address"
                                name="library_address"
@@ -53,6 +61,7 @@
                         @error('library_address')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
+                        <div id="location-detect-status" class="alert py-2 px-3 small mt-2 mb-0 d-none" role="status" aria-live="polite"></div>
                     </div>
 
                     <div class="mb-3">
@@ -153,19 +162,16 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const previewBtn = document.getElementById('btn-preview-library-map');
+        const detectBtn = document.getElementById('btn-detect-current-location');
+        const statusBox = document.getElementById('location-detect-status');
         const addressInput = document.getElementById('library_address');
         const mapQueryInput = document.getElementById('library_map_query');
         const iframe = document.getElementById('admin-map-preview-iframe');
         const queryLabel = document.getElementById('admin-map-preview-query');
         const externalLink = document.getElementById('admin-map-external-link');
+        const defaultDetectHtml = detectBtn?.innerHTML || '';
 
-        previewBtn?.addEventListener('click', function () {
-            const rawQuery = (mapQueryInput?.value || '').trim() || (addressInput?.value || '').trim();
-            if (!rawQuery) {
-                addressInput?.focus();
-                return;
-            }
-
+        function updateMapPreview(rawQuery) {
             const encoded = encodeURIComponent(rawQuery);
             if (iframe) {
                 iframe.src = `https://maps.google.com/maps?q=${encoded}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
@@ -176,6 +182,122 @@
             if (queryLabel) {
                 queryLabel.textContent = rawQuery;
             }
+        }
+
+        function showDetectStatus(variant, message) {
+            if (!statusBox) return;
+            statusBox.className = `alert alert-${variant} py-2 px-3 small mt-2 mb-0`;
+            statusBox.textContent = message;
+        }
+
+        function setDetectLoading(loading) {
+            if (!detectBtn) return;
+            detectBtn.disabled = loading;
+            if (loading) {
+                detectBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Đang lấy vị trí...';
+            } else {
+                detectBtn.innerHTML = defaultDetectHtml;
+            }
+        }
+
+        previewBtn?.addEventListener('click', function () {
+            const rawQuery = (mapQueryInput?.value || '').trim() || (addressInput?.value || '').trim();
+            if (!rawQuery) {
+                addressInput?.focus();
+                return;
+            }
+
+            updateMapPreview(rawQuery);
+        });
+
+        detectBtn?.addEventListener('click', function () {
+            if (!navigator.geolocation) {
+                showDetectStatus('warning', 'Trình duyệt hiện tại không hỗ trợ định vị vị trí.');
+                return;
+            }
+
+            if (!window.isSecureContext) {
+                showDetectStatus('warning', 'Trình duyệt yêu cầu kết nối HTTPS hoặc localhost để lấy vị trí hiện tại.');
+                return;
+            }
+
+            setDetectLoading(true);
+            showDetectStatus('info', 'Đang yêu cầu quyền truy cập vị trí từ trình duyệt...');
+
+            navigator.geolocation.getCurrentPosition(
+                async function (position) {
+                    const lat = position.coords.latitude.toFixed(6);
+                    const lng = position.coords.longitude.toFixed(6);
+                    const coords = `${lat}, ${lng}`;
+                    const accuracy = Number.isFinite(position.coords.accuracy)
+                        ? Math.round(position.coords.accuracy)
+                        : null;
+                    const accuracySuffix = accuracy !== null ? ` (độ chính xác ±${accuracy}m)` : '';
+
+                    if (mapQueryInput) {
+                        mapQueryInput.value = coords;
+                    }
+                    updateMapPreview(coords);
+
+                    const reverseUrl = detectBtn.getAttribute('data-reverse-url');
+                    if (!reverseUrl) {
+                        showDetectStatus('success', `Đã lấy tọa độ ${coords}${accuracySuffix}. Nhấn "Lưu địa chỉ" để áp dụng.`);
+                        setDetectLoading(false);
+                        return;
+                    }
+
+                    try {
+                        const response = await fetch(
+                            `${reverseUrl}?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`,
+                            {
+                                headers: {
+                                    Accept: 'application/json',
+                                    'X-Requested-With': 'XMLHttpRequest',
+                                },
+                            }
+                        );
+                        const data = await response.json();
+
+                        if (response.ok && data.ok && data.address && addressInput) {
+                            addressInput.value = data.address;
+                            showDetectStatus(
+                                'success',
+                                `${data.message} Tọa độ: ${coords}${accuracySuffix}.`
+                            );
+                        } else {
+                            showDetectStatus(
+                                'warning',
+                                data.message || `Đã lấy tọa độ ${coords}${accuracySuffix} nhưng chưa tra được địa chỉ tự động.`
+                            );
+                        }
+                    } catch {
+                        showDetectStatus(
+                            'warning',
+                            `Đã lấy tọa độ ${coords}${accuracySuffix} và cập nhật bản đồ, nhưng không thể tra cứu địa chỉ tự động lúc này.`
+                        );
+                    } finally {
+                        setDetectLoading(false);
+                    }
+                },
+                function (error) {
+                    let message = 'Không thể xác định vị trí hiện tại. Vui lòng thử lại hoặc nhập thủ công.';
+                    if (error.code === 1) {
+                        message = 'Bạn đã từ chối quyền truy cập vị trí trên trình duyệt. Vui lòng cấp quyền vị trí để sử dụng tính năng này.';
+                    } else if (error.code === 2) {
+                        message = 'Không xác định được vị trí từ thiết bị. Vui lòng kiểm tra GPS/mạng và thử lại.';
+                    } else if (error.code === 3) {
+                        message = 'Hết thời gian chờ lấy vị trí. Vui lòng thử lại.';
+                    }
+
+                    showDetectStatus('danger', message);
+                    setDetectLoading(false);
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0,
+                }
+            );
         });
     });
 </script>

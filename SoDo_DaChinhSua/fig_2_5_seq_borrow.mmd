@@ -1,0 +1,38 @@
+sequenceDiagram
+    actor UserAdmin as Độc giả / Admin
+    participant Ctrl as PhieuMuonController
+    participant WF as LoanWorkflow
+    participant DB as MySQL (InnoDB)
+    participant Notif as thongbao
+
+    rect rgb(240,253,244)
+      Note over UserAdmin,Notif: GIAI ĐOẠN 1 - User\PhieuMuonController::store
+      UserAdmin->>Ctrl: POST /tai-khoan/lich-su-muon (book_ids[1..10])
+      Ctrl->>WF: requestLoans($reader, $bookIds)
+      WF->>DB: User::lockForUpdate()->findOrFail()
+      WF->>WF: ensureReaderMayBorrow() -> danhGiaLyLich()
+      WF->>DB: Sach::withCount(phieuMuonsDangMuon)->get()
+      alt Không hợp lệ / hết sách / trùng
+        WF-->>UserAdmin: ValidationException (Rollback)
+      else Hợp lệ
+        WF->>DB: INSERT phieumuon (cho_duyet, yeu_cau_truc_tuyen=1)
+        WF->>Notif: notifyAdmins('Yêu cầu mượn mới')
+        Ctrl-->>UserAdmin: Redirect + Flash thành công
+      end
+    end
+
+    rect rgb(239,246,255)
+      Note over UserAdmin,Notif: GIAI ĐOẠN 2 - Admin\PhieuMuonController::approve
+      UserAdmin->>Ctrl: PATCH /admin/phieu-muons/{id}/duyet
+      Ctrl->>WF: approve($loan)
+      WF->>DB: lockForUpdate() Sach, User, PhieuMuon
+      WF->>WF: ensurePending() + ensureReaderMayBorrow()
+      WF->>DB: ensureBookAvailable() + LibrarySettings::current()
+      alt Hết bản / không hợp lệ
+        WF-->>UserAdmin: ValidationException (Rollback)
+      else Hợp lệ
+        WF->>DB: UPDATE trang_thai=dang_muon, ngay_tra_du_kien=+N
+        WF->>Notif: $reader->notifyNow(LoanActivityNotification)
+        Ctrl-->>UserAdmin: Redirect + Flash duyệt thành công
+      end
+    end

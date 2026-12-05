@@ -5,6 +5,7 @@ namespace Tests\Feature\Http\Controllers\Admin;
 use App\Models\User;
 use App\Services\LibrarySettings;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class LibraryLocationTest extends TestCase
@@ -19,6 +20,8 @@ class LibraryLocationTest extends TestCase
 
         $response->assertOk()
             ->assertSee('Địa chỉ thư viện')
+            ->assertSee('Lấy vị trí hiện tại')
+            ->assertSee(route('admin.library-location.reverse-geocode'), false)
             ->assertSee(route('admin.library-location.edit'), false)
             ->assertDontSee('<span>Khám phá sách</span>', false);
     }
@@ -97,5 +100,66 @@ class LibraryLocationTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors(['library_name', 'library_address', 'library_hours']);
+    }
+
+    public function test_admin_can_reverse_geocode_current_coordinates(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        Http::fake([
+            'https://nominatim.openstreetmap.org/*' => Http::response([
+                'display_name' => '140 Lê Trọng Tấn, Phường Tây Thạnh, Quận Tân Phú, Thành phố Hồ Chí Minh, Việt Nam',
+            ], 200),
+        ]);
+
+        $response = $this->actingAs($admin)->getJson(route('admin.library-location.reverse-geocode', [
+            'lat' => 10.8065,
+            'lng' => 106.6288,
+        ]));
+
+        $response->assertOk()
+            ->assertJsonPath('ok', true)
+            ->assertJsonPath('coordinates', '10.806500, 106.628800')
+            ->assertJsonPath('address', '140 Lê Trọng Tấn, Phường Tây Thạnh, Quận Tân Phú, Thành phố Hồ Chí Minh, Việt Nam');
+    }
+
+    public function test_reverse_geocode_handles_external_failure_gracefully(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        Http::fake([
+            'https://nominatim.openstreetmap.org/*' => Http::response([], 500),
+        ]);
+
+        $response = $this->actingAs($admin)->getJson(route('admin.library-location.reverse-geocode', [
+            'lat' => 10.8065,
+            'lng' => 106.6288,
+        ]));
+
+        $response->assertOk()
+            ->assertJsonPath('ok', false)
+            ->assertJsonPath('coordinates', '10.806500, 106.628800')
+            ->assertJsonPath('address', null);
+    }
+
+    public function test_reverse_geocode_validates_coordinate_bounds_and_forbids_regular_user(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $reader = User::factory()->docGia()->create();
+
+        $this->actingAs($admin)
+            ->getJson(route('admin.library-location.reverse-geocode', [
+                'lat' => 999,
+                'lng' => 106.6288,
+            ]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['lat']);
+
+        $this->actingAs($reader)
+            ->getJson(route('admin.library-location.reverse-geocode', [
+                'lat' => 10.8065,
+                'lng' => 106.6288,
+            ]))
+            ->assertForbidden();
     }
 }

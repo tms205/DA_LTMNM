@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #ffffff;
+    color: #0f172a;
+    padding: 20px;
+    display: inline-block;
+}
+.canvas {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 22px 24px;
+    position: relative;
+}
+.title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #1B365D;
+    text-align: center;
+    letter-spacing: 0.3px;
+    margin-bottom: 4px;
+}
+.subtitle {
+    font-size: 12px;
+    color: #475569;
+    text-align: center;
+    margin-bottom: 16px;
+}
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+.b-teal { background: #E6F4EA; color: #0B533D; border: 1px solid #86efac; }
+.b-navy { background: #E0F2FE; color: #1B365D; border: 1px solid #93c5fd; }
+.b-warn { background: #FEF3C7; color: #92400e; border: 1px solid #fcd34d; }
+.b-red { background: #FEE2E2; color: #991b1b; border: 1px solid #fca5a5; }
+.note-bar {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    font-size: 11px;
+    color: #334155;
+    line-height: 1.45;
+}
+
+
+    .canvas { width: 980px; }
+    .layer { border-radius: 10px; padding: 12px 16px; border: 1.6px solid; margin-bottom: 10px; }
+    .l-hdr { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .box { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; font-size: 11.4px; line-height: 1.4; }
+    .box strong { display: block; color: #1B365D; margin-bottom: 2px; font-size: 11.8px; }
+    .arr { text-align: center; font-size: 13.5px; font-weight: 800; color: #0B533D; margin: -4px 0 6px; }
+    .l1 { background: #E0F2FE; border-color: #7DD3FC; } .l1 .l-hdr { color: #0369a1; }
+    .l2 { background: #FEF3C7; border-color: #FCD34D; } .l2 .l-hdr { color: #92400e; }
+    .l3 { background: #F0FDF4; border-color: #86EFAC; } .l3 .l-hdr { color: #0B533D; }
+    .l4 { background: #F1F5F9; border-color: #94A3B8; } .l4 .l-hdr { color: #334155; }
+    
+</style>
+</head>
+<body>
+
+    <div class="canvas">
+      <div class="title">KIẾN TRÚC TỔNG THỂ HỆ THỐNG WEBSITE QUẢN LÝ THƯ VIỆN HUIT</div>
+      <div class="subtitle">Mô hình Laravel 13 MVC phân lớp kết hợp Service Layer, Middleware Pipeline và Dịch vụ ngoài</div>
+
+      <div class="layer l1">
+        <div class="l-hdr">Tầng 1 — Client &amp; Trình bày (70 Blade Views, Bootstrap 5, Vite 8, Three.js, GSAP, Fetch AJAX)</div>
+        <div class="grid3">
+          <div class="box"><strong>Cổng Công khai &amp; Độc giả</strong>Dashboard 7 chỉ số, catalog.js (AJAX), reviews.js (AJAX), three/ (hero-scene, book-viewer), Google Maps Embed</div>
+          <div class="box"><strong>Không gian Quản trị Thủ thư</strong>Dashboard 14 chỉ số + Donut SVG, book-lookup.js (AJAX API), Kiểm duyệt đánh giá, GPS Định vị, Light/Dark (_tokens.scss)</div>
+          <div class="box"><strong>Thông báo &amp; Hiệu ứng Motion</strong>notifications.js (Polling 20s), motion/ (card-tilt, library-motion), Avatar preview &amp; JS validation</div>
+        </div>
+      </div>
+      <div class="arr">⇅ HTTPS / HTTP Request &amp; JSON Response (CSRF Protection)</div>
+
+      <div class="layer l2">
+        <div class="l-hdr">Tầng 2 — Routing &amp; Middleware Pipeline (101 route ứng dụng / 105 tổng &amp; routes/console.php)</div>
+        <div class="grid3">
+          <div class="box"><strong>PreventDuringLibraryMaintenance</strong>Kiểm tra bảng caidatthuvien → trả màn hình 503 / JSON 503 cho độc giả khi bảo trì</div>
+          <div class="box"><strong>Authenticate &amp; EnsureUserHasRole</strong>Middleware auth + role:admin / role:user tách biệt quyền hạn theo route group</div>
+          <div class="box"><strong>Rate Limiting &amp; FormRequest</strong>throttle:6,1 trên route Google OTP; 6 lớp FormRequest chuẩn hóa dữ liệu đầu vào</div>
+        </div>
+      </div>
+      <div class="arr">⇅</div>
+
+      <div class="layer l3">
+        <div class="l-hdr">Tầng 3 — Tầng Nghiệp vụ &amp; Dịch vụ (26 Controllers, 6 Services, 8 Eloquent Models)</div>
+        <div class="grid3">
+          <div class="box"><strong>LoanWorkflow &amp; LibrarySettings</strong>Giao dịch mượn/duyệt/trả 2 chiều với lockForUpdate(), cấu hình bảo trì &amp; địa chỉ động</div>
+          <div class="box"><strong>GoogleAuthenticator &amp; BookCsvImport</strong>Thuật toán TOTP RFC 6238; parse CSV UTF-8 BOM, preview staging tối đa 1.000 dòng</div>
+          <div class="box"><strong>LoanDueReminder &amp; ExternalBookLookup</strong>Artisan Scheduler 08:00 + Cache Lock 2 ngày; tích hợp Open Library API (tên/ISBN)</div>
+        </div>
+      </div>
+      <div class="arr">⇅</div>
+
+      <div class="layer l4">
+        <div class="l-hdr">Tầng 4 — Tầng Dữ liệu &amp; Dịch vụ Bên ngoài (External APIs)</div>
+        <div class="grid4">
+          <div class="box"><strong>MySQL 8 (InnoDB)</strong>10 bảng nghiệp vụ chuẩn hóa + 7 bảng hạ tầng Laravel (cache, sessions, jobs...)</div>
+          <div class="box"><strong>Local Public Storage</strong>Lưu ảnh bìa (sach-bia), tác giả (tac-gia) &amp; avatar người dùng (avatars)</div>
+          <div class="box"><strong>Open Library &amp; QR API</strong>openlibrary.org/search.json, api.qrserver.com/v1/create-qr-code</div>
+          <div class="box"><strong>SMTP, Maps &amp; Nominatim</strong>Gửi OTP/nhắc hạn; Google Maps Embed &amp; Nominatim OSM Reverse Geocode</div>
+        </div>
+      </div>
+    </div>
+</body>
+</html>

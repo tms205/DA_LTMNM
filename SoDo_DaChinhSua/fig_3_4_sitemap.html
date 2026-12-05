@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #ffffff;
+    color: #0f172a;
+    padding: 20px;
+    display: inline-block;
+}
+.canvas {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 22px 24px;
+    position: relative;
+}
+.title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #1B365D;
+    text-align: center;
+    letter-spacing: 0.3px;
+    margin-bottom: 4px;
+}
+.subtitle {
+    font-size: 12px;
+    color: #475569;
+    text-align: center;
+    margin-bottom: 16px;
+}
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+.b-teal { background: #E6F4EA; color: #0B533D; border: 1px solid #86efac; }
+.b-navy { background: #E0F2FE; color: #1B365D; border: 1px solid #93c5fd; }
+.b-warn { background: #FEF3C7; color: #92400e; border: 1px solid #fcd34d; }
+.b-red { background: #FEE2E2; color: #991b1b; border: 1px solid #fca5a5; }
+.note-bar {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    font-size: 11px;
+    color: #334155;
+    line-height: 1.45;
+}
+
+
+    .canvas { width: 1080px; }
+    .root { margin: 0 auto 14px; width: 340px; text-align: center; background: #1B365D; color: #fff; padding: 10px 14px; border-radius: 10px; font-weight: 800; font-size: 13px; }
+    .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; }
+    .col { border-radius: 10px; padding: 10px; border: 1.6px solid; }
+    .c1 { background: #F0FDF4; border-color: #86EFAC; }
+    .c2 { background: #F5F3FF; border-color: #C4B5FD; }
+    .c3 { background: #EFF6FF; border-color: #93C5FD; }
+    .c4 { background: #FFFBEB; border-color: #FCD34D; }
+    .chdr { font-weight: 800; font-size: 11.8px; margin-bottom: 8px; padding-bottom: 5px; border-bottom: 1px solid rgba(0,0,0,0.1); }
+    .c1 .chdr { color: #0B533D; } .c2 .chdr { color: #5B21B6; } .c3 .chdr { color: #1B365D; } .c4 .chdr { color: #92400E; }
+    .item { background: #fff; border: 1px solid #e2e8f0; border-radius: 7px; padding: 5.5px 8px; margin-bottom: 5.5px; font-size: 10.6px; line-height: 1.35; }
+    .item code { font-family: Consolas, monospace; font-size: 9.7px; color: #0B533D; font-weight: 700; display: block; }
+    
+</style>
+</head>
+<body>
+
+    <div class="canvas">
+      <div class="title">SƠ ĐỒ PHÂN CẤP ĐIỀU HƯỚNG WEBSITE (SITEMAP)</div>
+      <div class="subtitle">Cấu trúc URL thực tế theo 4 nhóm Middleware trong routes/web.php (101 route ứng dụng / 105 tổng)</div>
+      <div class="root">Website Quản lý Thư viện HUIT (/)</div>
+      <div class="cols">
+        <div class="col c1">
+          <div class="chdr">1. Công khai (web)</div>
+          <div class="item"><code>GET / · /sach/{sach}</code>Danh mục AJAX, 3D, Bản đồ, Chi tiết</div>
+          <div class="item"><code>/login · /register</code>Đăng nhập, Đăng ký tài khoản</div>
+          <div class="item"><code>/dang-ky/xac-thuc (+ /gui-lai-otp)</code>Xác thực Email OTP / Google 2FA</div>
+          <div class="item"><code>/quen-mat-khau-otp/*</code>Khôi phục MK Google TOTP (throttle)</div>
+          <div class="item"><code>/quen-mat-khau-email-otp/*</code>Khôi phục MK Email OTP (SMTP)</div>
+        </div>
+        <div class="col c2">
+          <div class="chdr">2. Dùng chung (auth)</div>
+          <div class="item"><code>GET /home</code>Dashboard 7 chỉ số (user) / 14 chỉ số (admin)</div>
+          <div class="item"><code>GET/PUT /ho-so (+ /mat-khau)</code>Hồ sơ, Upload/xóa Avatar, Đổi MK</div>
+          <div class="item"><code>POST /ho-so/google-2fa</code>Bật/tắt Google Authenticator 2FA</div>
+          <div class="item"><code>/thong-bao/*</code>Danh sách, Polling 20s, Đánh dấu đã đọc</div>
+          <div class="item"><code>POST /sach/{id}/danh-gia</code>Gửi/sửa đánh giá sao &amp; DELETE xóa</div>
+        </div>
+        <div class="col c3">
+          <div class="chdr">3. Độc giả (role:user)</div>
+          <div class="item"><code>GET /tai-khoan/dang-ky-muon</code>Chọn tối đa 10 đầu sách vào giỏ mượn</div>
+          <div class="item"><code>POST /tai-khoan/lich-su-muon</code>Gửi yêu cầu mượn trực tuyến</div>
+          <div class="item"><code>GET /tai-khoan/lich-su-muon/*</code>Danh sách &amp; chi tiết phiếu mượn</div>
+          <div class="item"><code>PATCH .../yeu-cau-tra</code>Gửi yêu cầu xác nhận trả sách</div>
+          <div class="item"><code>GET /tai-khoan/phieu-phat</code>Theo dõi tiền phạt &amp; trạng thái</div>
+        </div>
+        <div class="col c4">
+          <div class="chdr">4. Thủ thư (role:admin)</div>
+          <div class="item"><code>/admin/saches (+ /import, /tra-cuu-api)</code>CRUD Sách, Open Library API, CSV 1000</div>
+          <div class="item"><code>/admin/tac-gias · /admin/the-loais</code>CRUD Tác giả (ảnh) &amp; Thể loại</div>
+          <div class="item"><code>/admin/phieu-muons (+ /xuat-csv)</code>Lập, Duyệt/Từ chối, Trả/Từ chối trả</div>
+          <div class="item"><code>/admin/phieu-phats · /users · /danh-gias</code>Thu phạt, Lý lịch 5 cấp, Kiểm duyệt đánh giá</div>
+          <div class="item"><code>/admin/nhac-han-tra · /cau-hinh · /dia-chi</code>Nhắc hạn, Bảo trì 503, Maps &amp; GPS (/tra-cuu-toa-do)</div>
+        </div>
+      </div>
+    </div>
+</body>
+</html>

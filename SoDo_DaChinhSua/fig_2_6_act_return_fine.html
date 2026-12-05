@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #ffffff;
+    color: #0f172a;
+    padding: 20px;
+    display: inline-block;
+}
+.canvas {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 22px 24px;
+    position: relative;
+}
+.title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #1B365D;
+    text-align: center;
+    letter-spacing: 0.3px;
+    margin-bottom: 4px;
+}
+.subtitle {
+    font-size: 12px;
+    color: #475569;
+    text-align: center;
+    margin-bottom: 16px;
+}
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+.b-teal { background: #E6F4EA; color: #0B533D; border: 1px solid #86efac; }
+.b-navy { background: #E0F2FE; color: #1B365D; border: 1px solid #93c5fd; }
+.b-warn { background: #FEF3C7; color: #92400e; border: 1px solid #fcd34d; }
+.b-red { background: #FEE2E2; color: #991b1b; border: 1px solid #fca5a5; }
+.note-bar {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    font-size: 11px;
+    color: #334155;
+    line-height: 1.45;
+}
+
+
+</style>
+</head>
+<body>
+
+    <div class="canvas" style="width:1010px;">
+      <div class="title">SƠ ĐỒ HOẠT ĐỘNG (UML ACTIVITY) — XÁC NHẬN TRẢ SÁCH, TÍNH PHẠT &amp; KHÓA QUYỀN</div>
+      <div class="subtitle">Đối chiếu chính xác theo LoanWorkflow::confirmReturn(), PhieuMuon::kiemTraVaTaoPhieuPhat(), PhieuPhat và Admin\UserController</div>
+      <svg viewBox="0 0 970 676" width="960" height="670">
+        
+    <defs>
+      <marker id="arr-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1B365D"/>
+      </marker>
+      <marker id="arr-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0B533D"/>
+      </marker>
+      <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#991B1B"/>
+      </marker>
+      <marker id="arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6D28D9"/>
+      </marker>
+      <marker id="uml-open" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+        <path d="M 1 2 L 10.5 6 L 1 10" fill="none" stroke="#0B533D" stroke-width="1.8"/>
+      </marker>
+      <marker id="uml-open-red" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+        <path d="M 1 2 L 10.5 6 L 1 10" fill="none" stroke="#B91C1C" stroke-width="1.8"/>
+      </marker>
+      <marker id="uml-open-slate" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+        <path d="M 1 2 L 10.5 6 L 1 10" fill="none" stroke="#475569" stroke-width="1.6"/>
+      </marker>
+      <marker id="uml-gen" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="11" markerHeight="11" orient="auto">
+        <polygon points="1,1 13,7 1,13" fill="#ffffff" stroke="#1B365D" stroke-width="1.8"/>
+      </marker>
+    </defs><circle cx="460" cy="24" r="10" fill="#0B533D"/><line x1="460" y1="34" x2="460" y2="56" stroke="#1B365D" stroke-width="1.7" marker-end="url(#arr-solid)"/><rect x="210" y="58" width="500" height="44" rx="10" fill="#F8FAFC" stroke="#1B365D" stroke-width="1.7"/><text x="460" y="77" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1B365D">DB::transaction(3): lockForUpdate(Sach, User, PhieuMuon)</text><text x="460" y="93" text-anchor="middle" font-size="10.2" fill="#475569">LoanWorkflow::confirmReturn($loan) — kiểm tra đồng bộ khoá ngoại</text><line x1="460" y1="102" x2="460" y2="124" stroke="#1B365D" stroke-width="1.7" marker-end="url(#arr-solid)"/><polygon points="460,126 575,152 460,178 345,152" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/><text x="460" y="156" text-anchor="middle" font-size="10.8" font-weight="800" fill="#92400E">coTheXacNhanTra()?</text><line x1="575" y1="152" x2="705" y2="152" stroke="#991B1B" stroke-width="1.7" marker-end="url(#arr-red)"/><text x="640" y="144" text-anchor="middle" font-size="10" font-weight="700" fill="#991B1B">[False]</text><rect x="708" y="132" width="185" height="40" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.6"/><text x="800" y="150" text-anchor="middle" font-size="10.5" font-weight="700" fill="#991B1B">throw ValidationException</text><text x="800" y="164" text-anchor="middle" font-size="9.5" fill="#7F1D1D">(Rollback, không đổi DB)</text><line x1="893" y1="152" x2="922" y2="152" stroke="#991B1B" stroke-width="1.6" marker-end="url(#arr-red)"/><circle cx="936" cy="152" r="10" fill="none" stroke="#991B1B" stroke-width="2"/><circle cx="936" cy="152" r="5.5" fill="#991B1B"/><line x1="460" y1="178" x2="460" y2="202" stroke="#0B533D" stroke-width="1.7" marker-end="url(#arr-teal)"/><text x="478" y="194" font-size="10" font-weight="700" fill="#0B533D">[True]</text><rect x="215" y="204" width="490" height="40" rx="10" fill="#E6F4EA" stroke="#0B533D" stroke-width="1.7"/><text x="460" y="222" text-anchor="middle" font-size="11.2" font-weight="800" fill="#0B533D">UPDATE phieumuon: trang_thai = da_tra, ngay_tra_thuc_te = today()</text><text x="460" y="236" text-anchor="middle" font-size="10" fill="#064E3B">Gọi applyLateReturn($loan) → PhieuMuon::kiemTraVaTaoPhieuPhat()</text><line x1="460" y1="244" x2="460" y2="268" stroke="#1B365D" stroke-width="1.7" marker-end="url(#arr-solid)"/><polygon points="460,270 615,298 460,326 305,298" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/><text x="460" y="302" text-anchor="middle" font-size="10.8" font-weight="800" fill="#92400E">ngay_tra_thuc_te &gt; ngay_tra_du_kien?</text><path d="M 305 298 L 155 298 L 155 344" fill="none" stroke="#0B533D" stroke-width="1.7" marker-end="url(#arr-teal)"/><text x="225" y="290" text-anchor="middle" font-size="10" font-weight="700" fill="#0B533D">[Không: đúng / sớm hạn]</text><rect x="35" y="346" width="240" height="52" rx="10" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.6"/><text x="155" y="368" text-anchor="middle" font-size="11" font-weight="800" fill="#0B533D">Không tạo phiếu phạt ($fine = null)</text><text x="155" y="384" text-anchor="middle" font-size="9.8" fill="#475569">Tăng tích lũy trả sớm nếu trước hạn</text><path d="M 615 298 L 725 298 L 725 336" fill="none" stroke="#991B1B" stroke-width="1.7" marker-end="url(#arr-red)"/><text x="675" y="290" text-anchor="middle" font-size="10" font-weight="700" fill="#991B1B">[Có: D ≥ 1 ngày]</text><polygon points="725,338 825,360 725,382 625,360" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.6"/><text x="725" y="364" text-anchor="middle" font-size="10.2" font-weight="800" fill="#991B1B">PhieuPhat::tinhTienPhat(D)</text><path d="M 625 360 L 545 360 L 545 394" fill="none" stroke="#991B1B" stroke-width="1.4" marker-end="url(#arr-red)"/><rect x="445" y="396" width="190" height="40" rx="8" fill="#FFF5F5" stroke="#FCA5A5" stroke-width="1.4"/><text x="540" y="413" text-anchor="middle" font-size="10" font-weight="800" fill="#991B1B">[1 ≤ D ≤ 10 ngày]</text><text x="540" y="427" text-anchor="middle" font-size="9.8" fill="#334155">Tổng = D × 3.000đ</text><path d="M 825 360 L 855 360 L 855 394" fill="none" stroke="#991B1B" stroke-width="1.4" marker-end="url(#arr-red)"/><rect x="660" y="396" width="280" height="40" rx="8" fill="#FFF5F5" stroke="#FCA5A5" stroke-width="1.4"/><text x="800" y="413" text-anchor="middle" font-size="10" font-weight="800" fill="#991B1B">[D &gt; 10 ngày]</text><text x="800" y="427" text-anchor="middle" font-size="9.8" fill="#334155">Tổng = 30.000đ + (D − 10) × 5.000đ</text><path d="M 540 436 L 540 452 L 725 452 L 725 466" fill="none" stroke="#991B1B" stroke-width="1.4" marker-end="url(#arr-red)"/><path d="M 800 436 L 800 452 L 725 452" fill="none" stroke="#991B1B" stroke-width="1.4"/><rect x="550" y="468" width="350" height="38" rx="8" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.6"/><text x="725" y="485" text-anchor="middle" font-size="10.5" font-weight="800" fill="#991B1B">Tạo / cập nhật phieuphat (chua_nop)</text><text x="725" y="499" text-anchor="middle" font-size="9.5" fill="#475569">(Cập nhật nếu đã có phiếu chua_nop trước đó)</text><line x1="725" y1="506" x2="725" y2="524" stroke="#991B1B" stroke-width="1.5" marker-end="url(#arr-red)"/><polygon points="725,526 820,548 725,570 630,548" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/><text x="725" y="552" text-anchor="middle" font-size="10.2" font-weight="800" fill="#92400E">D &gt; 20 ngày?</text><line x1="630" y1="548" x2="545" y2="548" stroke="#991B1B" stroke-width="1.5" marker-end="url(#arr-red)"/><text x="588" y="540" text-anchor="middle" font-size="9.5" font-weight="700" fill="#991B1B">[Có]</text><rect x="290" y="528" width="252" height="40" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.6"/><text x="416" y="545" text-anchor="middle" font-size="10" font-weight="800" fill="#991B1B">UPDATE users: khoa_muon_sach = true</text><text x="416" y="559" text-anchor="middle" font-size="9.5" fill="#7F1D1D">+ ghi ly_do_khoa</text><polygon points="460,584 474,598 460,612 446,598" fill="#E2E8F0" stroke="#475569" stroke-width="1.5"/><path d="M 155 398 L 155 598 L 444 598" fill="none" stroke="#0B533D" stroke-width="1.6" marker-end="url(#arr-teal)"/><path d="M 416 568 L 416 598 L 444 598" fill="none" stroke="#991B1B" stroke-width="1.5"/><path d="M 725 570 L 725 598 L 476 598" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-solid)"/><text x="733" y="588" font-size="9.5" font-weight="700" fill="#475569">[Không: D ≤ 20]</text><line x1="460" y1="612" x2="460" y2="630" stroke="#1B365D" stroke-width="1.6" marker-end="url(#arr-solid)"/><rect x="190" y="632" width="540" height="38" rx="10" fill="#EFF6FF" stroke="#1B365D" stroke-width="1.7"/><text x="460" y="655" text-anchor="middle" font-size="11" font-weight="800" fill="#1B365D">$reader-&gt;notifyNow("Đã xác nhận trả sách" + phí trễ nếu có)</text><line x1="730" y1="651" x2="770" y2="651" stroke="#1B365D" stroke-width="1.7" marker-end="url(#arr-solid)"/><circle cx="786" cy="651" r="11" fill="none" stroke="#1B365D" stroke-width="2"/><circle cx="786" cy="651" r="6" fill="#1B365D"/>
+      </svg>
+      <div class="note-bar" style="border:1.5px dashed #475569; margin-top:10px; line-height:1.55;">
+        <div style="font-weight:800; color:#1B365D; margin-bottom:4px;">QUY TRÌNH THU PHẠT &amp; MỞ KHÓA SAU ĐÓ (Hai thao tác tách biệt trong Admin):</div>
+        <div><strong>1. Đóng phạt tại quầy:</strong> <code>Admin\PhieuPhatController::xacNhanNopPhat()</code> → <code>PhieuPhat::xacNhanNop()</code> (cập nhật <code>trang_thai = da_nop</code>, <code>nguoi_thu_id</code>, <code>ngay_nop</code>) — <strong style="color:#991B1B;">KHÔNG</strong> tự động mở khóa <code>users.khoa_muon_sach</code>.</div>
+        <div style="color:#7F1D1D;"><strong>2. Mở khóa tài khoản (nếu bị khóa do trễ &gt; 20 ngày):</strong> Thủ thư kiểm tra hồ sơ và bỏ chọn khóa thủ công qua <code>Admin\UserController::updateNote()</code> (<code>PUT /admin/users/{user}/ghi-chu</code>).</div>
+      </div>
+    </div>
+</body>
+</html>

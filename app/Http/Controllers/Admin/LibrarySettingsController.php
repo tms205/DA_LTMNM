@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Services\LibrarySettings;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Throwable;
 
 class LibrarySettingsController extends Controller
 {
@@ -69,5 +72,70 @@ class LibrarySettingsController extends Controller
 
         return redirect()->route('admin.library-location.edit')
             ->with('success', 'Đã cập nhật địa chỉ và vị trí bản đồ thư viện.');
+    }
+
+    public function reverseGeocode(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'lat' => ['required', 'numeric', 'between:-90,90'],
+            'lng' => ['required', 'numeric', 'between:-180,180'],
+        ], [
+            'lat.between' => 'Vĩ độ không hợp lệ.',
+            'lng.between' => 'Kinh độ không hợp lệ.',
+        ]);
+
+        $lat = (float) $data['lat'];
+        $lng = (float) $data['lng'];
+        $coordinates = sprintf('%.6f, %.6f', $lat, $lng);
+
+        // shortcut: Nominatim public reverse endpoint without caching, upgrade if traffic grows
+        try {
+            $response = Http::timeout(8)
+                ->acceptJson()
+                ->withHeaders([
+                    'User-Agent' => 'HUIT-Library-App/1.0',
+                    'Accept-Language' => 'vi',
+                ])
+                ->get('https://nominatim.openstreetmap.org/reverse', [
+                    'format' => 'jsonv2',
+                    'lat' => $lat,
+                    'lon' => $lng,
+                    'zoom' => 18,
+                    'addressdetails' => 1,
+                ]);
+        } catch (Throwable) {
+            return response()->json([
+                'ok' => false,
+                'coordinates' => $coordinates,
+                'address' => null,
+                'message' => 'Đã lấy tọa độ GPS nhưng không thể tra cứu địa chỉ tự động lúc này. Bạn có thể tự kiểm tra/nhập địa chỉ rồi nhấn "Lưu địa chỉ".',
+            ]);
+        }
+
+        if (! $response->successful()) {
+            return response()->json([
+                'ok' => false,
+                'coordinates' => $coordinates,
+                'address' => null,
+                'message' => 'Đã lấy tọa độ GPS nhưng không thể tra cứu địa chỉ tự động lúc này. Bạn có thể tự kiểm tra/nhập địa chỉ rồi nhấn "Lưu địa chỉ".',
+            ]);
+        }
+
+        $displayName = trim((string) $response->json('display_name', ''));
+        if ($displayName === '') {
+            return response()->json([
+                'ok' => false,
+                'coordinates' => $coordinates,
+                'address' => null,
+                'message' => 'Đã lấy tọa độ GPS nhưng không tìm thấy tên địa chỉ phù hợp. Bạn có thể tự nhập địa chỉ rồi nhấn "Lưu địa chỉ".',
+            ]);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'coordinates' => $coordinates,
+            'address' => mb_substr($displayName, 0, 300),
+            'message' => 'Đã điền địa chỉ và tọa độ theo vị trí hiện tại. Nhấn "Lưu địa chỉ" để áp dụng.',
+        ]);
     }
 }

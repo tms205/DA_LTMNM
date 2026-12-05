@@ -1,0 +1,12 @@
+flowchart LR
+    subgraph OLD["QUY TRÌNH THỦ CÔNG (TRƯỚC ĐÂY)"]
+      O1["1. Tra cứu sách tại kệ / hỏi thủ thư"] --> O2["2. Ghi phiếu giấy / Excel rời rạc"]
+      O2 --> O3["3. Dò tay lý lịch nợ & quá hạn"]
+      O3 --> O4["4. Tính phạt & nhắc hạn thủ công"]
+    end
+    subgraph NEW["QUY TRÌNH TRÊN WEBSITE HUIT (MỚI)"]
+      N1["1. Tra cứu AJAX, xem 3D & đánh giá sao"] --> N2["2. Đăng ký mượn 2 chiều + lockForUpdate()"]
+      N2 --> N3["3. Đánh giá tín dụng 5 cấp (danhGiaLyLich)"]
+      N3 --> N4["4. Phạt lũy tiến 2 bậc + Scheduler 08:00"]
+    end
+    OLD -. "Số hóa 100%" .-> NEW

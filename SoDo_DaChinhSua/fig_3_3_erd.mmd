@@ -1,0 +1,23 @@
+erDiagram
+    users ||--o{ phieumuon : "user_id (CASCADE)"
+    sach ||--o{ phieumuon : "sach_id (CASCADE)"
+    theloai ||--o{ sach : "the_loai_id (CASCADE)"
+    sach ||--o{ sachtacgia : "sach_id (CASCADE)"
+    tacgia ||--o{ sachtacgia : "tac_gia_id (CASCADE)"
+    phieumuon ||--o| phieuphat : "phieu_muon_id (UNIQUE, CASCADE)"
+    users ||--o{ phieuphat : "user_id (CASCADE)"
+    users |o--o{ phieuphat : "nguoi_thu_id (SET NULL)"
+    users ||--o{ danhgia : "user_id (CASCADE)"
+    sach ||--o{ danhgia : "sach_id (CASCADE)"
+    users ||..o{ thongbao : "morphs notifiable (IDX, no FK)"
+    caidatthuvien {
+        bigint id PK
+        boolean maintenance_enabled
+        varchar maintenance_message
+        smallint borrow_duration_days
+        varchar library_name
+        varchar library_address
+        varchar library_hours
+        varchar library_contact
+        varchar library_map_query
+    }

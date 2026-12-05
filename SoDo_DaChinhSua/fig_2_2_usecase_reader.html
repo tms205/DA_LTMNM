@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #ffffff;
+    color: #0f172a;
+    padding: 20px;
+    display: inline-block;
+}
+.canvas {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 22px 24px;
+    position: relative;
+}
+.title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #1B365D;
+    text-align: center;
+    letter-spacing: 0.3px;
+    margin-bottom: 4px;
+}
+.subtitle {
+    font-size: 12px;
+    color: #475569;
+    text-align: center;
+    margin-bottom: 16px;
+}
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+.b-teal { background: #E6F4EA; color: #0B533D; border: 1px solid #86efac; }
+.b-navy { background: #E0F2FE; color: #1B365D; border: 1px solid #93c5fd; }
+.b-warn { background: #FEF3C7; color: #92400e; border: 1px solid #fcd34d; }
+.b-red { background: #FEE2E2; color: #991b1b; border: 1px solid #fca5a5; }
+.note-bar {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    font-size: 11px;
+    color: #334155;
+    line-height: 1.45;
+}
+
+
+</style>
+</head>
+<body>
+
+    <div class="canvas" style="width:1010px;">
+      <div class="title">SƠ ĐỒ UML USE CASE CHI TIẾT — PHÂN HỆ ĐỘC GIẢ &amp; XÁC THỰC</div>
+      <div class="subtitle">Đối chiếu theo CatalogController, RegisterController, ProfileController, DanhGiaController và User\PhieuMuonController</div>
+      <svg viewBox="0 0 975 542" width="960" height="534">
+        
+    <defs>
+      <marker id="arr-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1B365D"/>
+      </marker>
+      <marker id="arr-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0B533D"/>
+      </marker>
+      <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#991B1B"/>
+      </marker>
+      <marker id="arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6D28D9"/>
+      </marker>
+      <marker id="uml-open" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+        <path d="M 1 2 L 10.5 6 L 1 10" fill="none" stroke="#0B533D" stroke-width="1.8"/>
+      </marker>
+      <marker id="uml-open-red" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+        <path d="M 1 2 L 10.5 6 L 1 10" fill="none" stroke="#B91C1C" stroke-width="1.8"/>
+      </marker>
+      <marker id="uml-open-slate" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+        <path d="M 1 2 L 10.5 6 L 1 10" fill="none" stroke="#475569" stroke-width="1.6"/>
+      </marker>
+      <marker id="uml-gen" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="11" markerHeight="11" orient="auto">
+        <polygon points="1,1 13,7 1,13" fill="#ffffff" stroke="#1B365D" stroke-width="1.8"/>
+      </marker>
+    </defs><rect x="155" y="14" width="800" height="515" rx="12" fill="#F8FAFC" stroke="#0B533D" stroke-width="2"/><text x="555" y="38" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0B533D">PHÂN HỆ ĐỘC GIẢ &amp; XÁC THỰC BẢO MẬT</text>
+    <g transform="translate(35,225)">
+      <circle cx="24" cy="14" r="10" fill="#E0F2FE" stroke="#1B365D" stroke-width="2.1"/>
+      <line x1="24" y1="24" x2="24" y2="48" stroke="#1B365D" stroke-width="2.1"/>
+      <line x1="6" y1="33" x2="42" y2="33" stroke="#1B365D" stroke-width="2.1"/>
+      <line x1="24" y1="48" x2="10" y2="68" stroke="#1B365D" stroke-width="2.1"/>
+      <line x1="24" y1="48" x2="38" y2="68" stroke="#1B365D" stroke-width="2.1"/>
+      <text x="24" y="86" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1B365D">Độc giả</text>
+      <text x="24" y="102" text-anchor="middle" font-size="9.8" font-weight="600" fill="#475569">(user)</text>
+    </g><line x1="88" y1="265" x2="200" y2="84" stroke="#334155" stroke-width="1.45"/><ellipse cx="355" cy="84" rx="155" ry="27" fill="#E6F4EA" stroke="#0B533D" stroke-width="1.7"/><text x="355" y="82" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Tìm kiếm / Lọc danh mục AJAX</text><text x="355" y="97" text-anchor="middle" font-size="9.6" fill="#475569">Unicode NFC/NFD, 3D, Bản đồ</text><line x1="88" y1="265" x2="200" y2="152" stroke="#334155" stroke-width="1.45"/><ellipse cx="355" cy="152" rx="155" ry="27" fill="#E0F2FE" stroke="#0B533D" stroke-width="1.7"/><text x="355" y="150" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Đăng ký &amp; Xác thực OTP / 2FA</text><text x="355" y="165" text-anchor="middle" font-size="9.6" fill="#475569">Session 10p, Email OTP hoặc Google 2FA</text><line x1="88" y1="265" x2="200" y2="220" stroke="#334155" stroke-width="1.45"/><ellipse cx="355" cy="220" rx="155" ry="27" fill="#E0F2FE" stroke="#0B533D" stroke-width="1.7"/><text x="355" y="218" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Khôi phục mật khẩu OTP / 2FA</text><text x="355" y="233" text-anchor="middle" font-size="9.6" fill="#475569">Email OTP hoặc Google TOTP</text><line x1="88" y1="265" x2="200" y2="288" stroke="#334155" stroke-width="1.45"/><ellipse cx="355" cy="288" rx="155" ry="27" fill="#E6F4EA" stroke="#0B533D" stroke-width="1.7"/><text x="355" y="286" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Quản lý Hồ sơ &amp; Upload Avatar</text><text x="355" y="301" text-anchor="middle" font-size="9.6" fill="#475569">Đổi MK, Bật/tắt Google 2FA (/ho-so)</text><line x1="88" y1="265" x2="200" y2="356" stroke="#334155" stroke-width="1.45"/><ellipse cx="355" cy="356" rx="155" ry="27" fill="#E6F4EA" stroke="#0B533D" stroke-width="1.7"/><text x="355" y="354" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Đăng ký mượn sách trực tuyến</text><text x="355" y="369" text-anchor="middle" font-size="9.6" fill="#475569">Giỏ tối đa 10 sách, chặn khi bảo trì</text><line x1="88" y1="265" x2="200" y2="424" stroke="#334155" stroke-width="1.45"/><ellipse cx="355" cy="424" rx="155" ry="27" fill="#E6F4EA" stroke="#0B533D" stroke-width="1.7"/><text x="355" y="422" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Theo dõi Tủ sách &amp; Yêu cầu trả</text><text x="355" y="437" text-anchor="middle" font-size="9.6" fill="#475569">Xem chi tiết phiếu, gửi yeu-cau-tra</text><line x1="88" y1="265" x2="200" y2="492" stroke="#334155" stroke-width="1.45"/><ellipse cx="355" cy="492" rx="155" ry="27" fill="#E6F4EA" stroke="#0B533D" stroke-width="1.7"/><text x="355" y="490" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Xem Phiếu phạt &amp; Thông báo</text><text x="355" y="505" text-anchor="middle" font-size="9.6" fill="#475569">Chuông realtime polling 20s</text><ellipse cx="765" cy="84" rx="155" ry="27" fill="#FEF3C7" stroke="#92400E" stroke-width="1.7"/><text x="765" y="82" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Bình luận &amp; Chấm sao AJAX</text><text x="765" y="97" text-anchor="middle" font-size="9.6" fill="#475569">1–5 sao, sửa/xóa không reload</text><ellipse cx="765" cy="326" rx="155" ry="27" fill="#FEE2E2" stroke="#991B1B" stroke-width="1.7"/><text x="765" y="324" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Kiểm tra điều kiện lý lịch</text><text x="765" y="339" text-anchor="middle" font-size="9.6" fill="#475569">User::danhGiaLyLich() &amp; tồn kho</text><ellipse cx="765" cy="396" rx="155" ry="27" fill="#E0F2FE" stroke="#1B365D" stroke-width="1.7"/><text x="765" y="394" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Thông báo Thủ thư (notifyAdmins)</text><text x="765" y="409" text-anchor="middle" font-size="9.6" fill="#475569">LoanActivityNotification khi gửi mượn</text><line x1="610" y1="84" x2="512" y2="84" stroke="#475569" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#uml-open-slate)"/><text x="561" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">&lt;&lt;extend&gt;&gt;</text><line x1="510" y1="348" x2="608" y2="328" stroke="#B91C1C" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#uml-open-red)"/><text x="556" y="328" text-anchor="middle" font-size="10" font-weight="700" fill="#B91C1C">&lt;&lt;include&gt;&gt;</text><line x1="510" y1="364" x2="608" y2="394" stroke="#0B533D" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#uml-open)"/><text x="556" y="395" text-anchor="middle" font-size="10" font-weight="700" fill="#0B533D">&lt;&lt;include&gt;&gt;</text>
+      </svg>
+      <div class="note-bar"><strong>Chuẩn UML 2.x:</strong> Quan hệ <code>&lt;&lt;extend&gt;&gt;</code> trỏ mũi tên từ ca mở rộng về ca cơ sở (<em>Bình luận AJAX → Tìm kiếm/Xem chi tiết</em>); quan hệ <code>&lt;&lt;include&gt;&gt;</code> trỏ từ ca cơ sở tới bước bắt buộc bên trong <code>LoanWorkflow::requestLoans()</code>.</div>
+    </div>
+</body>
+</html>

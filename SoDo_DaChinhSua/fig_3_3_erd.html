@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #ffffff;
+    color: #0f172a;
+    padding: 20px;
+    display: inline-block;
+}
+.canvas {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 22px 24px;
+    position: relative;
+}
+.title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #1B365D;
+    text-align: center;
+    letter-spacing: 0.3px;
+    margin-bottom: 4px;
+}
+.subtitle {
+    font-size: 12px;
+    color: #475569;
+    text-align: center;
+    margin-bottom: 16px;
+}
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+.b-teal { background: #E6F4EA; color: #0B533D; border: 1px solid #86efac; }
+.b-navy { background: #E0F2FE; color: #1B365D; border: 1px solid #93c5fd; }
+.b-warn { background: #FEF3C7; color: #92400e; border: 1px solid #fcd34d; }
+.b-red { background: #FEE2E2; color: #991b1b; border: 1px solid #fca5a5; }
+.note-bar {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    font-size: 11px;
+    color: #334155;
+    line-height: 1.45;
+}
+
+
+</style>
+</head>
+<body>
+
+    <div class="canvas" style="width:1350px;">
+      <div class="title">SƠ ĐỒ THỰC THỂ LIÊN KẾT (ERD) — CƠ SỞ DỮ LIỆU QUANLYTHUVIEN (10 BẢNG CHUẨN HÓA)</div>
+      <div class="subtitle">Đối chiếu 100% theo 20 tệp Migration · Bao gồm đầy đủ PK, FK, UK, IDX, kiểu dữ liệu &amp; 2 khóa ngoại users ↔ phieuphat</div>
+      <svg viewBox="0 0 1325 608" width="1302" height="598">
+        <line x1="285" y1="68" x2="405" y2="68" stroke="#1B365D" stroke-width="1.8"/><text x="294" y="62" font-size="9.3" font-weight="800" fill="#0f172a">1</text><text x="382" y="62" font-size="9.3" font-weight="800" fill="#0f172a">0..*</text><line x1="745" y1="84" x2="680" y2="84" stroke="#0B533D" stroke-width="1.8"/><text x="730" y="78" font-size="9.3" font-weight="800" fill="#0f172a">1</text><text x="688" y="78" font-size="9.3" font-weight="800" fill="#0f172a">0..*</text><line x1="1070" y1="62" x2="1010" y2="62" stroke="#147A5E" stroke-width="1.8"/><text x="1055" y="56" font-size="9.3" font-weight="800" fill="#0f172a">1</text><text x="1016" y="56" font-size="9.3" font-weight="800" fill="#0f172a">0..*</text><path d="M 1010 160 L 1038 160 L 1038 178 L 1070 178" fill="none" stroke="#475569" stroke-width="1.6"/><text x="1016" y="154" font-size="9.3" font-weight="800" fill="#0f172a">1</text><text x="1044" y="172" font-size="9.3" font-weight="800" fill="#0f172a">0..*</text><line x1="1187" y1="240" x2="1187" y2="208" stroke="#475569" stroke-width="1.6"/><text x="1195" y="232" font-size="9.3" font-weight="800" fill="#0f172a">1</text><text x="1195" y="222" font-size="9.3" font-weight="800" fill="#0f172a">0..*</text><line x1="542" y1="232" x2="542" y2="276" stroke="#991B1B" stroke-width="1.8"/><text x="550" y="248" font-size="9.3" font-weight="800" fill="#0f172a">1</text><text x="550" y="268" font-size="9.3" font-weight="800" fill="#0f172a">0..1</text><path d="M 285 186 L 378 186 L 378 336 L 405 336" fill="none" stroke="#991B1B" stroke-width="1.7"/><text x="292" y="180" font-size="9.3" font-weight="800" fill="#0f172a">1 (user_id)</text><text x="382" y="330" font-size="9.3" font-weight="800" fill="#0f172a">0..*</text><path d="M 285 218 L 366 218 L 366 368 L 405 368" fill="none" stroke="#B91C1C" stroke-width="1.5" stroke-dasharray="4,2"/><text x="290" y="212" font-size="9.3" font-weight="800" fill="#0f172a">0..1 (nguoi_thu)</text><text x="382" y="383" font-size="9.3" font-weight="800" fill="#0f172a">0..*</text><line x1="152" y1="314" x2="152" y2="355" stroke="#0369A1" stroke-width="1.6" stroke-dasharray="4,3"/><text x="160" y="332" font-size="9.3" font-weight="800" fill="#0f172a">1</text><text x="160" y="349" font-size="9.3" font-weight="800" fill="#0f172a">0..* (morph)</text><path d="M 285 248 L 712 248 L 712 292 L 745 292" fill="none" stroke="#B45309" stroke-width="1.6"/><text x="294" y="242" font-size="9.3" font-weight="800" fill="#0f172a">1</text><text x="720" y="286" font-size="9.3" font-weight="800" fill="#0f172a">0..*</text><line x1="878" y1="198" x2="878" y2="245" stroke="#B45309" stroke-width="1.7"/><text x="886" y="214" font-size="9.3" font-weight="800" fill="#0f172a">1</text><text x="886" y="238" font-size="9.3" font-weight="800" fill="#0f172a">0..*</text>
+        <rect x="20" y="20" width="265" height="294.0" rx="7" fill="#ffffff" stroke="#1B365D" stroke-width="1.7"/>
+<path d="M 20 27 Q 20 20 27 20 L 278 20 Q 285 20 285 27 L 285 44 L 20 44 Z" fill="#1B365D"/>
+<text x="152.5" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">users</text>
+<rect x="25" y="47.5" width="24" height="12.5" rx="3" fill="#FEF3C7"/><text x="37.0" y="56.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#92400E">PK</text>
+<text x="53" y="57" font-size="9.4" font-weight="600" fill="#0f172a">id</text>
+<text x="278" y="57" text-anchor="end" font-size="8.6" fill="#64748b">bigint PK</text>
+
+<text x="28" y="73.5" font-size="9.4" font-weight="600" fill="#0f172a">name</text>
+<text x="278" y="73.5" text-anchor="end" font-size="8.6" fill="#64748b">varchar(255)</text>
+<rect x="25" y="80.5" width="24" height="12.5" rx="3" fill="#E6F4EA"/><text x="37.0" y="89.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#0B533D">UK</text>
+<text x="53" y="90.0" font-size="9.4" font-weight="600" fill="#0f172a">email</text>
+<text x="278" y="90.0" text-anchor="end" font-size="8.6" fill="#64748b">varchar(255) UK</text>
+
+<text x="28" y="106.5" font-size="9.4" font-weight="600" fill="#0f172a">so_dien_thoai</text>
+<text x="278" y="106.5" text-anchor="end" font-size="8.6" fill="#64748b">varchar(20) NULL</text>
+
+<text x="28" y="123.0" font-size="9.4" font-weight="600" fill="#0f172a">dia_chi</text>
+<text x="278" y="123.0" text-anchor="end" font-size="8.6" fill="#64748b">varchar(255) NULL</text>
+
+<text x="28" y="139.5" font-size="9.4" font-weight="600" fill="#0f172a">ngay_sinh</text>
+<text x="278" y="139.5" text-anchor="end" font-size="8.6" fill="#64748b">date NULL</text>
+
+<text x="28" y="156.0" font-size="9.4" font-weight="600" fill="#0f172a">avatar</text>
+<text x="278" y="156.0" text-anchor="end" font-size="8.6" fill="#64748b">varchar(255) NULL</text>
+
+<text x="28" y="172.5" font-size="9.4" font-weight="600" fill="#0f172a">email_verified_at</text>
+<text x="278" y="172.5" text-anchor="end" font-size="8.6" fill="#64748b">timestamp NULL</text>
+
+<text x="28" y="189.0" font-size="9.4" font-weight="600" fill="#0f172a">password</text>
+<text x="278" y="189.0" text-anchor="end" font-size="8.6" fill="#64748b">varchar(255)</text>
+
+<text x="28" y="205.5" font-size="9.4" font-weight="600" fill="#0f172a">role</text>
+<text x="278" y="205.5" text-anchor="end" font-size="8.6" fill="#64748b">enum('admin','user')</text>
+
+<text x="28" y="222.0" font-size="9.4" font-weight="600" fill="#0f172a">google2fa_secret</text>
+<text x="278" y="222.0" text-anchor="end" font-size="8.6" fill="#64748b">varchar(64) NULL</text>
+
+<text x="28" y="238.5" font-size="9.4" font-weight="600" fill="#0f172a">ghi_chu_thu_thu</text>
+<text x="278" y="238.5" text-anchor="end" font-size="8.6" fill="#64748b">text NULL</text>
+
+<text x="28" y="255.0" font-size="9.4" font-weight="600" fill="#0f172a">khoa_muon_sach</text>
+<text x="278" y="255.0" text-anchor="end" font-size="8.6" fill="#64748b">boolean (def 0)</text>
+
+<text x="28" y="271.5" font-size="9.4" font-weight="600" fill="#0f172a">ly_do_khoa</text>
+<text x="278" y="271.5" text-anchor="end" font-size="8.6" fill="#64748b">varchar(255) NULL</text>
+
+<text x="28" y="288.0" font-size="9.4" font-weight="600" fill="#0f172a">remember_token</text>
+<text x="278" y="288.0" text-anchor="end" font-size="8.6" fill="#64748b">varchar(100) NULL</text>
+
+<text x="28" y="304.5" font-size="9.4" font-weight="600" fill="#0f172a">created_at / updated_at</text>
+<text x="278" y="304.5" text-anchor="end" font-size="8.6" fill="#64748b">timestamp NULL</text><rect x="405" y="20" width="275" height="211.5" rx="7" fill="#ffffff" stroke="#0B533D" stroke-width="1.7"/>
+<path d="M 405 27 Q 405 20 412 20 L 673 20 Q 680 20 680 27 L 680 44 L 405 44 Z" fill="#0B533D"/>
+<text x="542.5" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">phieumuon</text>
+<rect x="410" y="47.5" width="24" height="12.5" rx="3" fill="#FEF3C7"/><text x="422.0" y="56.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#92400E">PK</text>
+<text x="438" y="57" font-size="9.4" font-weight="600" fill="#0f172a">id</text>
+<text x="673" y="57" text-anchor="end" font-size="8.6" fill="#64748b">bigint PK</text>
+<rect x="410" y="64.0" width="24" height="12.5" rx="3" fill="#E0F2FE"/><text x="422.0" y="73.0" text-anchor="middle" font-size="7.8" font-weight="800" fill="#0369A1">FK</text>
+<text x="438" y="73.5" font-size="9.4" font-weight="600" fill="#0f172a">user_id</text>
+<text x="673" y="73.5" text-anchor="end" font-size="8.6" fill="#64748b">bigint CASCADE</text>
+<rect x="410" y="80.5" width="24" height="12.5" rx="3" fill="#E0F2FE"/><text x="422.0" y="89.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#0369A1">FK</text>
+<text x="438" y="90.0" font-size="9.4" font-weight="600" fill="#0f172a">sach_id</text>
+<text x="673" y="90.0" text-anchor="end" font-size="8.6" fill="#64748b">bigint CASCADE</text>
+
+<text x="413" y="106.5" font-size="9.4" font-weight="600" fill="#0f172a">ngay_muon</text>
+<text x="673" y="106.5" text-anchor="end" font-size="8.6" fill="#64748b">date NULL</text>
+<rect x="410" y="113.5" width="24" height="12.5" rx="3" fill="#F3E8FF"/><text x="422.0" y="122.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#6D28D9">IDX</text>
+<text x="438" y="123.0" font-size="9.4" font-weight="600" fill="#0f172a">ngay_tra_du_kien</text>
+<text x="673" y="123.0" text-anchor="end" font-size="8.6" fill="#64748b">date NULL IDX</text>
+
+<text x="413" y="139.5" font-size="9.4" font-weight="600" fill="#0f172a">ngay_tra_thuc_te</text>
+<text x="673" y="139.5" text-anchor="end" font-size="8.6" fill="#64748b">date NULL</text>
+<rect x="410" y="146.5" width="24" height="12.5" rx="3" fill="#F3E8FF"/><text x="422.0" y="155.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#6D28D9">IDX</text>
+<text x="438" y="156.0" font-size="9.4" font-weight="600" fill="#0f172a">trang_thai</text>
+<text x="673" y="156.0" text-anchor="end" font-size="8.6" fill="#64748b">varchar(24) IDX</text>
+
+<text x="413" y="172.5" font-size="9.4" font-weight="600" fill="#0f172a">yeu_cau_truc_tuyen</text>
+<text x="673" y="172.5" text-anchor="end" font-size="8.6" fill="#64748b">boolean (def 0)</text>
+
+<text x="413" y="189.0" font-size="9.4" font-weight="600" fill="#0f172a">ly_do_tu_choi</text>
+<text x="673" y="189.0" text-anchor="end" font-size="8.6" fill="#64748b">varchar(500) NULL</text>
+
+<text x="413" y="205.5" font-size="9.4" font-weight="600" fill="#0f172a">ghi_chu</text>
+<text x="673" y="205.5" text-anchor="end" font-size="8.6" fill="#64748b">text NULL</text>
+
+<text x="413" y="222.0" font-size="9.4" font-weight="600" fill="#0f172a">created_at / updated_at</text>
+<text x="673" y="222.0" text-anchor="end" font-size="8.6" fill="#64748b">timestamp NULL</text><rect x="745" y="20" width="265" height="178.5" rx="7" fill="#ffffff" stroke="#0B533D" stroke-width="1.7"/>
+<path d="M 745 27 Q 745 20 752 20 L 1003 20 Q 1010 20 1010 27 L 1010 44 L 745 44 Z" fill="#0B533D"/>
+<text x="877.5" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">sach</text>
+<rect x="750" y="47.5" width="24" height="12.5" rx="3" fill="#FEF3C7"/><text x="762.0" y="56.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#92400E">PK</text>
+<text x="778" y="57" font-size="9.4" font-weight="600" fill="#0f172a">id</text>
+<text x="1003" y="57" text-anchor="end" font-size="8.6" fill="#64748b">bigint PK</text>
+
+<text x="753" y="73.5" font-size="9.4" font-weight="600" fill="#0f172a">ten_sach</text>
+<text x="1003" y="73.5" text-anchor="end" font-size="8.6" fill="#64748b">varchar(200)</text>
+<rect x="750" y="80.5" width="24" height="12.5" rx="3" fill="#E0F2FE"/><text x="762.0" y="89.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#0369A1">FK</text>
+<text x="778" y="90.0" font-size="9.4" font-weight="600" fill="#0f172a">the_loai_id</text>
+<text x="1003" y="90.0" text-anchor="end" font-size="8.6" fill="#64748b">bigint CASCADE</text>
+
+<text x="753" y="106.5" font-size="9.4" font-weight="600" fill="#0f172a">nam_xuat_ban</text>
+<text x="1003" y="106.5" text-anchor="end" font-size="8.6" fill="#64748b">int NULL</text>
+
+<text x="753" y="123.0" font-size="9.4" font-weight="600" fill="#0f172a">nha_xuat_ban</text>
+<text x="1003" y="123.0" text-anchor="end" font-size="8.6" fill="#64748b">varchar(150) NULL</text>
+
+<text x="753" y="139.5" font-size="9.4" font-weight="600" fill="#0f172a">so_luong</text>
+<text x="1003" y="139.5" text-anchor="end" font-size="8.6" fill="#64748b">int (def 0)</text>
+
+<text x="753" y="156.0" font-size="9.4" font-weight="600" fill="#0f172a">hinh_anh</text>
+<text x="1003" y="156.0" text-anchor="end" font-size="8.6" fill="#64748b">varchar(255) NULL</text>
+
+<text x="753" y="172.5" font-size="9.4" font-weight="600" fill="#0f172a">mo_ta</text>
+<text x="1003" y="172.5" text-anchor="end" font-size="8.6" fill="#64748b">text NULL</text>
+
+<text x="753" y="189.0" font-size="9.4" font-weight="600" fill="#0f172a">created_at / updated_at</text>
+<text x="1003" y="189.0" text-anchor="end" font-size="8.6" fill="#64748b">timestamp NULL</text><rect x="1070" y="20" width="235" height="96.0" rx="7" fill="#ffffff" stroke="#147A5E" stroke-width="1.7"/>
+<path d="M 1070 27 Q 1070 20 1077 20 L 1298 20 Q 1305 20 1305 27 L 1305 44 L 1070 44 Z" fill="#147A5E"/>
+<text x="1187.5" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">theloai</text>
+<rect x="1075" y="47.5" width="24" height="12.5" rx="3" fill="#FEF3C7"/><text x="1087.0" y="56.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#92400E">PK</text>
+<text x="1103" y="57" font-size="9.4" font-weight="600" fill="#0f172a">id</text>
+<text x="1298" y="57" text-anchor="end" font-size="8.6" fill="#64748b">bigint PK</text>
+<rect x="1075" y="64.0" width="24" height="12.5" rx="3" fill="#E6F4EA"/><text x="1087.0" y="73.0" text-anchor="middle" font-size="7.8" font-weight="800" fill="#0B533D">UK</text>
+<text x="1103" y="73.5" font-size="9.4" font-weight="600" fill="#0f172a">ten_the_loai</text>
+<text x="1298" y="73.5" text-anchor="end" font-size="8.6" fill="#64748b">varchar(100) UK</text>
+
+<text x="1078" y="90.0" font-size="9.4" font-weight="600" fill="#0f172a">mo_ta</text>
+<text x="1298" y="90.0" text-anchor="end" font-size="8.6" fill="#64748b">text NULL</text>
+
+<text x="1078" y="106.5" font-size="9.4" font-weight="600" fill="#0f172a">created_at / updated_at</text>
+<text x="1298" y="106.5" text-anchor="end" font-size="8.6" fill="#64748b">timestamp NULL</text><rect x="1070" y="145" width="235" height="63.0" rx="7" fill="#ffffff" stroke="#475569" stroke-width="1.7"/>
+<path d="M 1070 152 Q 1070 145 1077 145 L 1298 145 Q 1305 145 1305 152 L 1305 169 L 1070 169 Z" fill="#475569"/>
+<text x="1187.5" y="161" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">sachtacgia</text>
+<rect x="1075" y="172.5" width="34" height="12.5" rx="3" fill="#FEF3C7"/><text x="1092.0" y="181.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#92400E">PK/FK</text>
+<text x="1113" y="182" font-size="9.4" font-weight="600" fill="#0f172a">sach_id</text>
+<text x="1298" y="182" text-anchor="end" font-size="8.6" fill="#64748b">bigint CASCADE</text>
+<rect x="1075" y="189.0" width="34" height="12.5" rx="3" fill="#FEF3C7"/><text x="1092.0" y="198.0" text-anchor="middle" font-size="7.8" font-weight="800" fill="#92400E">PK/FK</text>
+<text x="1113" y="198.5" font-size="9.4" font-weight="600" fill="#0f172a">tac_gia_id</text>
+<text x="1298" y="198.5" text-anchor="end" font-size="8.6" fill="#64748b">bigint CASCADE</text><rect x="1070" y="240" width="235" height="145.5" rx="7" fill="#ffffff" stroke="#147A5E" stroke-width="1.7"/>
+<path d="M 1070 247 Q 1070 240 1077 240 L 1298 240 Q 1305 240 1305 247 L 1305 264 L 1070 264 Z" fill="#147A5E"/>
+<text x="1187.5" y="256" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">tacgia</text>
+<rect x="1075" y="267.5" width="24" height="12.5" rx="3" fill="#FEF3C7"/><text x="1087.0" y="276.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#92400E">PK</text>
+<text x="1103" y="277" font-size="9.4" font-weight="600" fill="#0f172a">id</text>
+<text x="1298" y="277" text-anchor="end" font-size="8.6" fill="#64748b">bigint PK</text>
+
+<text x="1078" y="293.5" font-size="9.4" font-weight="600" fill="#0f172a">ten_tac_gia</text>
+<text x="1298" y="293.5" text-anchor="end" font-size="8.6" fill="#64748b">varchar(150)</text>
+
+<text x="1078" y="310.0" font-size="9.4" font-weight="600" fill="#0f172a">nam_sinh</text>
+<text x="1298" y="310.0" text-anchor="end" font-size="8.6" fill="#64748b">int NULL</text>
+
+<text x="1078" y="326.5" font-size="9.4" font-weight="600" fill="#0f172a">quoc_tich</text>
+<text x="1298" y="326.5" text-anchor="end" font-size="8.6" fill="#64748b">varchar(100) NULL</text>
+
+<text x="1078" y="343.0" font-size="9.4" font-weight="600" fill="#0f172a">hinh_anh</text>
+<text x="1298" y="343.0" text-anchor="end" font-size="8.6" fill="#64748b">varchar(255) NULL</text>
+
+<text x="1078" y="359.5" font-size="9.4" font-weight="600" fill="#0f172a">tieu_su</text>
+<text x="1298" y="359.5" text-anchor="end" font-size="8.6" fill="#64748b">text NULL</text>
+
+<text x="1078" y="376.0" font-size="9.4" font-weight="600" fill="#0f172a">created_at / updated_at</text>
+<text x="1298" y="376.0" text-anchor="end" font-size="8.6" fill="#64748b">timestamp NULL</text><rect x="405" y="276" width="275" height="228.0" rx="7" fill="#ffffff" stroke="#991B1B" stroke-width="1.7"/>
+<path d="M 405 283 Q 405 276 412 276 L 673 276 Q 680 276 680 283 L 680 300 L 405 300 Z" fill="#991B1B"/>
+<text x="542.5" y="292" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">phieuphat</text>
+<rect x="410" y="303.5" width="24" height="12.5" rx="3" fill="#FEF3C7"/><text x="422.0" y="312.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#92400E">PK</text>
+<text x="438" y="313" font-size="9.4" font-weight="600" fill="#0f172a">id</text>
+<text x="673" y="313" text-anchor="end" font-size="8.6" fill="#64748b">bigint PK</text>
+<rect x="410" y="320.0" width="34" height="12.5" rx="3" fill="#E0F2FE"/><text x="427.0" y="329.0" text-anchor="middle" font-size="7.8" font-weight="800" fill="#0369A1">FK/UK</text>
+<text x="448" y="329.5" font-size="9.4" font-weight="600" fill="#0f172a">phieu_muon_id</text>
+<text x="673" y="329.5" text-anchor="end" font-size="8.6" fill="#64748b">bigint CASCADE</text>
+<rect x="410" y="336.5" width="24" height="12.5" rx="3" fill="#E0F2FE"/><text x="422.0" y="345.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#0369A1">FK</text>
+<text x="438" y="346.0" font-size="9.4" font-weight="600" fill="#0f172a">user_id</text>
+<text x="673" y="346.0" text-anchor="end" font-size="8.6" fill="#64748b">bigint CASCADE</text>
+<rect x="410" y="353.0" width="24" height="12.5" rx="3" fill="#E0F2FE"/><text x="422.0" y="362.0" text-anchor="middle" font-size="7.8" font-weight="800" fill="#0369A1">FK</text>
+<text x="438" y="362.5" font-size="9.4" font-weight="600" fill="#0f172a">nguoi_thu_id</text>
+<text x="673" y="362.5" text-anchor="end" font-size="8.6" fill="#64748b">bigint NULL SET NULL</text>
+
+<text x="413" y="379.0" font-size="9.4" font-weight="600" fill="#0f172a">so_ngay_qua_han</text>
+<text x="673" y="379.0" text-anchor="end" font-size="8.6" fill="#64748b">int (def 0)</text>
+
+<text x="413" y="395.5" font-size="9.4" font-weight="600" fill="#0f172a">tien_phat_moi_ngay</text>
+<text x="673" y="395.5" text-anchor="end" font-size="8.6" fill="#64748b">int (def 5000)</text>
+
+<text x="413" y="412.0" font-size="9.4" font-weight="600" fill="#0f172a">tong_tien_phat</text>
+<text x="673" y="412.0" text-anchor="end" font-size="8.6" fill="#64748b">int (def 0)</text>
+
+<text x="413" y="428.5" font-size="9.4" font-weight="600" fill="#0f172a">ly_do</text>
+<text x="673" y="428.5" text-anchor="end" font-size="8.6" fill="#64748b">varchar(255) NULL</text>
+
+<text x="413" y="445.0" font-size="9.4" font-weight="600" fill="#0f172a">trang_thai</text>
+<text x="673" y="445.0" text-anchor="end" font-size="8.6" fill="#64748b">enum(chua_nop/da_nop)</text>
+
+<text x="413" y="461.5" font-size="9.4" font-weight="600" fill="#0f172a">ngay_nop</text>
+<text x="673" y="461.5" text-anchor="end" font-size="8.6" fill="#64748b">datetime NULL</text>
+
+<text x="413" y="478.0" font-size="9.4" font-weight="600" fill="#0f172a">ghi_chu</text>
+<text x="673" y="478.0" text-anchor="end" font-size="8.6" fill="#64748b">text NULL</text>
+
+<text x="413" y="494.5" font-size="9.4" font-weight="600" fill="#0f172a">created_at / updated_at</text>
+<text x="673" y="494.5" text-anchor="end" font-size="8.6" fill="#64748b">timestamp NULL</text><rect x="745" y="245" width="265" height="129.0" rx="7" fill="#ffffff" stroke="#B45309" stroke-width="1.7"/>
+<path d="M 745 252 Q 745 245 752 245 L 1003 245 Q 1010 245 1010 252 L 1010 269 L 745 269 Z" fill="#B45309"/>
+<text x="877.5" y="261" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">danhgia</text>
+<rect x="750" y="272.5" width="24" height="12.5" rx="3" fill="#FEF3C7"/><text x="762.0" y="281.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#92400E">PK</text>
+<text x="778" y="282" font-size="9.4" font-weight="600" fill="#0f172a">id</text>
+<text x="1003" y="282" text-anchor="end" font-size="8.6" fill="#64748b">bigint PK</text>
+<rect x="750" y="289.0" width="34" height="12.5" rx="3" fill="#E0F2FE"/><text x="767.0" y="298.0" text-anchor="middle" font-size="7.8" font-weight="800" fill="#0369A1">FK/UK</text>
+<text x="788" y="298.5" font-size="9.4" font-weight="600" fill="#0f172a">user_id</text>
+<text x="1003" y="298.5" text-anchor="end" font-size="8.6" fill="#64748b">bigint CASCADE</text>
+<rect x="750" y="305.5" width="34" height="12.5" rx="3" fill="#E0F2FE"/><text x="767.0" y="314.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#0369A1">FK/UK</text>
+<text x="788" y="315.0" font-size="9.4" font-weight="600" fill="#0f172a">sach_id</text>
+<text x="1003" y="315.0" text-anchor="end" font-size="8.6" fill="#64748b">bigint CASCADE</text>
+
+<text x="753" y="331.5" font-size="9.4" font-weight="600" fill="#0f172a">so_sao</text>
+<text x="1003" y="331.5" text-anchor="end" font-size="8.6" fill="#64748b">tinyint unsigned</text>
+
+<text x="753" y="348.0" font-size="9.4" font-weight="600" fill="#0f172a">noi_dung</text>
+<text x="1003" y="348.0" text-anchor="end" font-size="8.6" fill="#64748b">text</text>
+
+<text x="753" y="364.5" font-size="9.4" font-weight="600" fill="#0f172a">created_at / updated_at</text>
+<text x="1003" y="364.5" text-anchor="end" font-size="8.6" fill="#64748b">timestamp NULL</text><rect x="20" y="355" width="265" height="145.5" rx="7" fill="#ffffff" stroke="#0369A1" stroke-width="1.7"/>
+<path d="M 20 362 Q 20 355 27 355 L 278 355 Q 285 355 285 362 L 285 379 L 20 379 Z" fill="#0369A1"/>
+<text x="152.5" y="371" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">thongbao (không có FK vật lý)</text>
+<rect x="25" y="382.5" width="24" height="12.5" rx="3" fill="#FEF3C7"/><text x="37.0" y="391.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#92400E">PK</text>
+<text x="53" y="392" font-size="9.4" font-weight="600" fill="#0f172a">id</text>
+<text x="278" y="392" text-anchor="end" font-size="8.6" fill="#64748b">char(36) uuid</text>
+
+<text x="28" y="408.5" font-size="9.4" font-weight="600" fill="#0f172a">type</text>
+<text x="278" y="408.5" text-anchor="end" font-size="8.6" fill="#64748b">varchar(255)</text>
+<rect x="25" y="415.5" width="24" height="12.5" rx="3" fill="#F3E8FF"/><text x="37.0" y="424.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#6D28D9">IDX</text>
+<text x="53" y="425.0" font-size="9.4" font-weight="600" fill="#0f172a">notifiable_type</text>
+<text x="278" y="425.0" text-anchor="end" font-size="8.6" fill="#64748b">varchar(255)</text>
+<rect x="25" y="432.0" width="24" height="12.5" rx="3" fill="#F3E8FF"/><text x="37.0" y="441.0" text-anchor="middle" font-size="7.8" font-weight="800" fill="#6D28D9">IDX</text>
+<text x="53" y="441.5" font-size="9.4" font-weight="600" fill="#0f172a">notifiable_id</text>
+<text x="278" y="441.5" text-anchor="end" font-size="8.6" fill="#64748b">bigint unsigned</text>
+
+<text x="28" y="458.0" font-size="9.4" font-weight="600" fill="#0f172a">data</text>
+<text x="278" y="458.0" text-anchor="end" font-size="8.6" fill="#64748b">text (JSON)</text>
+
+<text x="28" y="474.5" font-size="9.4" font-weight="600" fill="#0f172a">read_at</text>
+<text x="278" y="474.5" text-anchor="end" font-size="8.6" fill="#64748b">timestamp NULL</text>
+
+<text x="28" y="491.0" font-size="9.4" font-weight="600" fill="#0f172a">created_at / updated_at</text>
+<text x="278" y="491.0" text-anchor="end" font-size="8.6" fill="#64748b">timestamp NULL</text><rect x="745" y="420" width="560" height="178.5" rx="7" fill="#ffffff" stroke="#334155" stroke-width="1.7"/>
+<path d="M 745 427 Q 745 420 752 420 L 1298 420 Q 1305 420 1305 427 L 1305 444 L 745 444 Z" fill="#334155"/>
+<text x="1025.0" y="436" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">caidatthuvien (1 dòng cấu hình id = 1, không timestamps)</text>
+<rect x="750" y="447.5" width="24" height="12.5" rx="3" fill="#FEF3C7"/><text x="762.0" y="456.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#92400E">PK</text>
+<text x="778" y="457" font-size="9.4" font-weight="600" fill="#0f172a">id</text>
+<text x="1298" y="457" text-anchor="end" font-size="8.6" fill="#64748b">bigint PK</text>
+
+<text x="753" y="473.5" font-size="9.4" font-weight="600" fill="#0f172a">maintenance_enabled</text>
+<text x="1298" y="473.5" text-anchor="end" font-size="8.6" fill="#64748b">boolean (def 0)</text>
+
+<text x="753" y="490.0" font-size="9.4" font-weight="600" fill="#0f172a">maintenance_message</text>
+<text x="1298" y="490.0" text-anchor="end" font-size="8.6" fill="#64748b">varchar(300) NULL</text>
+
+<text x="753" y="506.5" font-size="9.4" font-weight="600" fill="#0f172a">borrow_duration_days</text>
+<text x="1298" y="506.5" text-anchor="end" font-size="8.6" fill="#64748b">smallint (def 7)</text>
+
+<text x="753" y="523.0" font-size="9.4" font-weight="600" fill="#0f172a">library_name</text>
+<text x="1298" y="523.0" text-anchor="end" font-size="8.6" fill="#64748b">varchar(200) def HUIT</text>
+
+<text x="753" y="539.5" font-size="9.4" font-weight="600" fill="#0f172a">library_address</text>
+<text x="1298" y="539.5" text-anchor="end" font-size="8.6" fill="#64748b">varchar(300) def 140 LTT</text>
+
+<text x="753" y="556.0" font-size="9.4" font-weight="600" fill="#0f172a">library_hours</text>
+<text x="1298" y="556.0" text-anchor="end" font-size="8.6" fill="#64748b">varchar(200)</text>
+
+<text x="753" y="572.5" font-size="9.4" font-weight="600" fill="#0f172a">library_contact</text>
+<text x="1298" y="572.5" text-anchor="end" font-size="8.6" fill="#64748b">varchar(200) NULL</text>
+
+<text x="753" y="589.0" font-size="9.4" font-weight="600" fill="#0f172a">library_map_query</text>
+<text x="1298" y="589.0" text-anchor="end" font-size="8.6" fill="#64748b">varchar(300) NULL</text>
+      </svg>
+      <div class="note-bar"><strong>Ngoài 10 bảng nghiệp vụ trên:</strong> Hệ thống còn sử dụng 7 bảng hạ tầng chuẩn của Laravel (<code>password_reset_tokens</code>, <code>sessions</code>, <code>cache</code>, <code>cache_locks</code>, <code>jobs</code>, <code>job_batches</code>, <code>failed_jobs</code>). Bảng <code>thongbao</code> dùng quan hệ đa hình (<code>morphs('notifiable')</code>) với chỉ mục <code>IDX</code>, không tạo ràng buộc <code>FOREIGN KEY</code> vật lý trong CSDL.</div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,31 @@
+sequenceDiagram
+    actor User as Người dùng
+    participant Ctrl as Auth\RegisterController / GoogleOtpController
+    participant Store as Session / MySQL (users)
+    participant AuthMail as RegistrationOtpMail / GoogleAuthenticatorService
+
+    rect rgb(240,253,244)
+      Note over User,AuthMail: LUỒNG A - Đăng ký tài khoản (RegisterController)
+      User->>Ctrl: POST /register (Kiểm tra cooldown 60s)
+      Ctrl->>Store: Lưu Session pending_registration (plaintext email_otp + gaSecret, TTL 10p)
+      Ctrl->>AuthMail: Mail::to()->send(RegistrationOtpMail)
+      User->>Ctrl: POST /dang-ky/xac-thuc (method='email'|'google', otp_code)
+      alt method = email
+        Ctrl->>Store: So sánh trực tiếp (===) với Session['email_otp'] (tối đa 5 lần)
+      else method = google
+        Ctrl->>AuthMail: verifyCode($gaSecret, $otp_code)
+      end
+      Ctrl->>Store: User::create(role='user', google2fa_secret)
+      Ctrl-->>User: Auth::login($user) -> Redirect /home
+    end
+
+    rect rgb(239,246,255)
+      Note over User,AuthMail: LUỒNG B - Khôi phục MK 2FA (GoogleOtpPasswordResetController)
+      User->>Ctrl: POST /quen-mat-khau-otp [throttle:6,1]
+      User->>Ctrl: POST /quen-mat-khau-otp/xac-thuc [throttle:6,1]
+      Ctrl->>AuthMail: verifyCode($secret, $code, discrepancy=1) [RFC 6238, 30s]
+      Ctrl->>Store: Lưu google_otp_verified_user_id vào Session
+      User->>Ctrl: POST /quen-mat-khau-otp/dat-lai [throttle:6,1]
+      Ctrl->>Store: $user->update(Hash::make($password)) [BCRYPT_ROUNDS=12]
+      Ctrl-->>User: Redirect /login
+    end

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #ffffff;
+    color: #0f172a;
+    padding: 20px;
+    display: inline-block;
+}
+.canvas {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 22px 24px;
+    position: relative;
+}
+.title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #1B365D;
+    text-align: center;
+    letter-spacing: 0.3px;
+    margin-bottom: 4px;
+}
+.subtitle {
+    font-size: 12px;
+    color: #475569;
+    text-align: center;
+    margin-bottom: 16px;
+}
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+.b-teal { background: #E6F4EA; color: #0B533D; border: 1px solid #86efac; }
+.b-navy { background: #E0F2FE; color: #1B365D; border: 1px solid #93c5fd; }
+.b-warn { background: #FEF3C7; color: #92400e; border: 1px solid #fcd34d; }
+.b-red { background: #FEE2E2; color: #991b1b; border: 1px solid #fca5a5; }
+.note-bar {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    font-size: 11px;
+    color: #334155;
+    line-height: 1.45;
+}
+
+
+</style>
+</head>
+<body>
+
+    <div class="canvas" style="width:980px;">
+      <div class="title">SƠ ĐỒ TRẠNG THÁI VÒNG ĐỜI PHIẾU MƯỢN (UML STATE MACHINE)</div>
+      <div class="subtitle">6 trạng thái chuẩn trong PhieuMuon (cho_duyet, dang_muon, qua_han, cho_xac_nhan_tra, da_tra, tu_choi)</div>
+      <svg viewBox="0 0 950 388" width="930" height="380">
+        
+    <defs>
+      <marker id="arr-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1B365D"/>
+      </marker>
+      <marker id="arr-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0B533D"/>
+      </marker>
+      <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#991B1B"/>
+      </marker>
+      <marker id="arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6D28D9"/>
+      </marker>
+      <marker id="uml-open" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+        <path d="M 1 2 L 10.5 6 L 1 10" fill="none" stroke="#0B533D" stroke-width="1.8"/>
+      </marker>
+      <marker id="uml-open-red" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+        <path d="M 1 2 L 10.5 6 L 1 10" fill="none" stroke="#B91C1C" stroke-width="1.8"/>
+      </marker>
+      <marker id="uml-open-slate" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+        <path d="M 1 2 L 10.5 6 L 1 10" fill="none" stroke="#475569" stroke-width="1.6"/>
+      </marker>
+      <marker id="uml-gen" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="11" markerHeight="11" orient="auto">
+        <polygon points="1,1 13,7 1,13" fill="#ffffff" stroke="#1B365D" stroke-width="1.8"/>
+      </marker>
+    </defs><circle cx="48" cy="115" r="11" fill="#0B533D"/><line x1="59" y1="115" x2="152" y2="115" stroke="#1B365D" stroke-width="1.8" marker-end="url(#arr-solid)"/><text x="106" y="101" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1B365D">[Online]</text><text x="106" y="131" text-anchor="middle" font-size="8.8" fill="#475569">yeu_cau=1</text><path d="M 48 104 L 48 34 L 515 34 L 515 76" fill="none" stroke="#0B533D" stroke-width="1.8" marker-end="url(#arr-teal)"/><text x="282" y="25" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0B533D">[Tại quầy] Admin::store() (yeu_cau_truc_tuyen = false)</text><rect x="155" y="80" width="175" height="68" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/><text x="242" y="109" text-anchor="middle" font-size="13" font-weight="800" fill="#92400E">cho_duyet</text><text x="242" y="128" text-anchor="middle" font-size="10.2" fill="#78350F">Chờ thủ thư phê duyệt</text><rect x="155" y="250" width="175" height="68" rx="10" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/><text x="242" y="279" text-anchor="middle" font-size="13" font-weight="800" fill="#991B1B">tu_choi</text><text x="242" y="298" text-anchor="middle" font-size="10.2" fill="#7F1D1D">Từ chối (+ ly_do_tu_choi)</text><rect x="430" y="80" width="185" height="68" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/><text x="522" y="109" text-anchor="middle" font-size="13" font-weight="800" fill="#0369A1">dang_muon</text><text x="522" y="128" text-anchor="middle" font-size="10.2" fill="#075985">Thuộc HoldingStatuses</text><rect x="430" y="250" width="185" height="68" rx="10" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/><text x="522" y="279" text-anchor="middle" font-size="13" font-weight="800" fill="#991B1B">qua_han</text><text x="522" y="298" text-anchor="middle" font-size="10.2" fill="#7F1D1D">Thuộc HoldingStatuses</text><rect x="720" y="80" width="195" height="68" rx="10" fill="#F3E8FF" stroke="#7C3AED" stroke-width="2"/><text x="817" y="109" text-anchor="middle" font-size="13" font-weight="800" fill="#6D28D9">cho_xac_nhan_tra</text><text x="817" y="128" text-anchor="middle" font-size="10.2" fill="#5B21B6">Chờ thủ thư kiểm tra sách</text><rect x="720" y="250" width="195" height="68" rx="10" fill="#E6F4EA" stroke="#0B533D" stroke-width="2"/><text x="817" y="279" text-anchor="middle" font-size="13" font-weight="800" fill="#0B533D">da_tra</text><text x="817" y="298" text-anchor="middle" font-size="10.2" fill="#064E3B">Giải phóng HoldingStatuses</text><circle cx="242" cy="366" r="12" fill="none" stroke="#991B1B" stroke-width="2"/><circle cx="242" cy="366" r="7" fill="#991B1B"/><line x1="242" y1="318" x2="242" y2="352" stroke="#991B1B" stroke-width="1.6" marker-end="url(#arr-red)"/><circle cx="817" cy="366" r="12" fill="none" stroke="#0B533D" stroke-width="2"/><circle cx="817" cy="366" r="7" fill="#0B533D"/><line x1="817" y1="318" x2="817" y2="352" stroke="#0B533D" stroke-width="1.6" marker-end="url(#arr-teal)"/><line x1="330" y1="114" x2="426" y2="114" stroke="#0B533D" stroke-width="1.8" marker-end="url(#arr-teal)"/><text x="378" y="104" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0B533D">approve()</text><line x1="242" y1="148" x2="242" y2="246" stroke="#991B1B" stroke-width="1.8" marker-end="url(#arr-red)"/><text x="250" y="200" font-size="9.8" font-weight="700" fill="#991B1B">reject()</text><line x1="485" y1="148" x2="485" y2="246" stroke="#991B1B" stroke-width="1.7" stroke-dasharray="4,3" marker-end="url(#arr-red)"/><text x="415" y="193" text-anchor="end" font-size="9.2" font-weight="700" fill="#991B1B">Admin sửa /</text><text x="415" y="206" text-anchor="end" font-size="9.2" fill="#991B1B">isQuaHan() động</text><line x1="615" y1="114" x2="716" y2="114" stroke="#1B365D" stroke-width="1.8" marker-end="url(#arr-solid)"/><text x="666" y="104" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1B365D">requestReturn()</text><line x1="600" y1="250" x2="735" y2="150" stroke="#1B365D" stroke-width="1.7" marker-end="url(#arr-solid)"/><text x="688" y="204" font-size="9.2" font-weight="700" fill="#1B365D" transform="rotate(-36 688 204)">requestReturn()</text><path d="M 755 80 Q 665 44 575 80" fill="none" stroke="#991B1B" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arr-red)"/><text x="665" y="54" text-anchor="middle" font-size="9.2" font-weight="700" fill="#991B1B">rejectReturn() [!quá hạn]</text><path d="M 755 148 Q 715 245 619 272" fill="none" stroke="#991B1B" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arr-red)"/><rect x="650" y="218" width="128" height="16" rx="3" fill="#ffffff" fill-opacity="0.9"/><text x="714" y="230" text-anchor="middle" font-size="9" font-weight="700" fill="#991B1B">rejectReturn() [quá hạn]</text><line x1="817" y1="148" x2="817" y2="246" stroke="#0B533D" stroke-width="1.9" marker-end="url(#arr-teal)"/><text x="826" y="200" font-size="9.5" font-weight="700" fill="#0B533D">confirmReturn()</text><line x1="615" y1="298" x2="716" y2="298" stroke="#0B533D" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arr-teal)"/><text x="668" y="317" text-anchor="middle" font-size="8.7" font-weight="700" fill="#0B533D">Trả tại quầy [yeu_cau=0]</text><path d="M 555 148 L 555 170 L 775 170 L 775 246" fill="none" stroke="#0B533D" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr-teal)"/>
+      </svg>
+      <div class="note-bar"><strong>Căn cứ code:</strong> <code>Admin\PhieuMuonController::store()</code> khởi tạo thẳng trạng thái <code>dang_muon</code> (lập tại quầy). <code>PhieuMuon::coTheXacNhanTra()</code> cho phép trả trực tiếp từ <code>dang_muon</code> hoặc <code>qua_han</code> khi <code>yeu_cau_truc_tuyen = false</code>. Khi chuyển sang <code>da_tra</code>, kho không cộng/trừ cứng cột <code>sach.so_luong</code> mà giải phóng bản khỏi <code>HoldingStatuses</code>.</div>
+    </div>
+</body>
+</html>

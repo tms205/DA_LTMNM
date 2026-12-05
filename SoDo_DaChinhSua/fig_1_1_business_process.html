@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #ffffff;
+    color: #0f172a;
+    padding: 20px;
+    display: inline-block;
+}
+.canvas {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 22px 24px;
+    position: relative;
+}
+.title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #1B365D;
+    text-align: center;
+    letter-spacing: 0.3px;
+    margin-bottom: 4px;
+}
+.subtitle {
+    font-size: 12px;
+    color: #475569;
+    text-align: center;
+    margin-bottom: 16px;
+}
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+.b-teal { background: #E6F4EA; color: #0B533D; border: 1px solid #86efac; }
+.b-navy { background: #E0F2FE; color: #1B365D; border: 1px solid #93c5fd; }
+.b-warn { background: #FEF3C7; color: #92400e; border: 1px solid #fcd34d; }
+.b-red { background: #FEE2E2; color: #991b1b; border: 1px solid #fca5a5; }
+.note-bar {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    font-size: 11px;
+    color: #334155;
+    line-height: 1.45;
+}
+
+
+    .canvas { width: 980px; }
+    .split { display: grid; grid-template-columns: 1fr 40px 1fr; gap: 12px; align-items: stretch; }
+    .panel { border-radius: 10px; padding: 16px; border: 1.5px solid; }
+    .old { background: #FEF2F2; border-color: #FCA5A5; }
+    .new { background: #F0FDF4; border-color: #86EFAC; }
+    .panel-hdr { font-size: 13.5px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .old .panel-hdr { color: #991B1B; }
+    .new .panel-hdr { color: #0B533D; }
+    .step { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 9px 12px; margin-bottom: 8px; font-size: 12px; line-height: 1.45; }
+    .step strong { display: block; font-size: 12.2px; margin-bottom: 2px; }
+    .old .step strong { color: #991B1B; }
+    .new .step strong { color: #0B533D; }
+    .arrow-down { text-align: center; color: #64748b; font-size: 14px; font-weight: 700; margin: -4px 0 4px; }
+    .mid-arrow { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #0B533D; font-weight: 800; font-size: 22px; }
+    .mid-arrow span { font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: #475569; margin-top: 4px; text-align: center; }
+    
+</style>
+</head>
+<body>
+
+    <div class="canvas">
+      <div class="title">SO SÁNH QUY TRÌNH NGHIỆP VỤ TRƯỚC VÀ SAU KHI SỐ HÓA</div>
+      <div class="subtitle">Chuyển đổi từ quản lý sổ sách/Excel rời rạc sang hệ thống Website Quản lý Thư viện HUIT</div>
+      <div class="split">
+        <div class="panel old">
+          <div class="panel-hdr"><span>QUY TRÌNH THỦ CÔNG (TRƯỚC ĐÂY)</span><span class="badge b-red">Rủi ro sai sót</span></div>
+          <div class="step"><strong>1. Tra cứu sách tại kệ / hỏi thủ thư</strong>Không biết sách còn hay hết theo thời gian thực; tốn thời gian tìm kiếm.</div>
+          <div class="arrow-down">↓</div>
+          <div class="step"><strong>2. Ghi phiếu giấy hoặc Excel rời rạc</strong>Dễ cho mượn trùng hoặc vượt số lượng tồn kho khi nhiều người mượn cùng lúc.</div>
+          <div class="arrow-down">↓</div>
+          <div class="step"><strong>3. Không kiểm soát tự động lý lịch nợ/quá hạn</strong>Thủ thư phải tự dò sổ tay để biết độc giả có đang trễ hạn hay nợ tiền phạt.</div>
+          <div class="arrow-down">↓</div>
+          <div class="step"><strong>4. Tính phạt &amp; nhắc hạn thủ công</strong>Dễ sót hạn trả, tính sai mức phạt và thiếu minh bạch với độc giả.</div>
+        </div>
+        <div class="mid-arrow">➜<span>Số hóa<br>100%</span></div>
+        <div class="panel new">
+          <div class="panel-hdr"><span>QUY TRÌNH TRÊN WEBSITE HUIT (MỚI)</span><span class="badge b-teal">Tự động &amp; An toàn</span></div>
+          <div class="step"><strong>1. Tra cứu trực tuyến AJAX &amp; xem bìa 3D</strong>Tìm tiếng Việt chuẩn NFC/NFD, lọc thể loại tức thì, xem tồn kho thực tế và đánh giá sao.</div>
+          <div class="arrow-down">↓</div>
+          <div class="step"><strong>2. Đăng ký mượn 2 chiều &amp; Khóa bi quan</strong>Độc giả chọn tối đa 10 sách; thủ thư duyệt trong DB::transaction + lockForUpdate().</div>
+          <div class="arrow-down">↓</div>
+          <div class="step"><strong>3. Đánh giá tín dụng 5 cấp tự động</strong>User::danhGiaLyLich() tự chặn người quá hạn ≥ 5 ngày, nợ phạt hoặc bị khóa quyền.</div>
+          <div class="arrow-down">↓</div>
+          <div class="step"><strong>4. Phạt lũy tiến 2 bậc &amp; Scheduler 08:00</strong>PhieuPhat::tinhTienPhat() (3.000đ / 5.000đ), tự khóa nếu trễ &gt; 20 ngày, gửi email nhắc hạn mỗi sáng.</div>
+        </div>
+      </div>
+    </div>
+</body>
+</html>

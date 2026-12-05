@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\DanhGiaController as AdminDanhGiaController;
 use App\Http\Controllers\Admin\LibrarySettingsController;
 use App\Http\Controllers\Admin\LoanReminderController as AdminLoanReminderController;
 use App\Http\Controllers\Admin\PhieuMuonController as AdminPhieuMuonController;
@@ -92,6 +93,10 @@ Route::middleware('auth')->group(function (): void {
         Route::put('cau-hinh', [LibrarySettingsController::class, 'update'])->name('library-settings.update');
         Route::get('dia-chi', [LibrarySettingsController::class, 'editLocation'])->name('library-location.edit');
         Route::put('dia-chi', [LibrarySettingsController::class, 'updateLocation'])->name('library-location.update');
+        Route::get('dia-chi/tra-cuu-toa-do', [LibrarySettingsController::class, 'reverseGeocode'])
+            ->name('library-location.reverse-geocode');
+        Route::get('danh-gias', [AdminDanhGiaController::class, 'index'])->name('danh-gias.index');
+        Route::delete('danh-gias/{danhGia}', [AdminDanhGiaController::class, 'destroy'])->name('danh-gias.destroy');
         Route::get('nhac-han-tra', [AdminLoanReminderController::class, 'index'])
             ->name('loan-reminders.index');
         Route::post('nhac-han-tra/gui', [AdminLoanReminderController::class, 'store'])

@@ -1,0 +1,10 @@
+flowchart TB
+    Root["Website Quản lý Thư viện HUIT (/)"]
+    Root --> Pub["1. Công khai (web)"]
+    Root --> Auth["2. Dùng chung (auth)"]
+    Root --> User["3. Độc giả (auth + role:user)"]
+    Root --> Admin["4. Thủ thư (auth + role:admin)"]
+    Pub --- P1["/, /sach/{sach}, /login, /register, /dang-ky/xac-thuc, /quen-mat-khau-otp/*, /quen-mat-khau-email-otp/*"]
+    Auth --- C1["/home, /ho-so (+/mat-khau, /google-2fa), /thong-bao/*, /sach/{id}/danh-gia, /danh-gia/{id}"]
+    User --- U1["/tai-khoan/dang-ky-muon, /tai-khoan/lich-su-muon/* (+/yeu-cau-tra), /tai-khoan/phieu-phat"]
+    Admin --- A1["/admin/saches (+/import, /tra-cuu-api), /admin/tac-gias, /admin/the-loais, /admin/danh-gias, /admin/phieu-muons (+/xuat-csv), /admin/phieu-phats, /admin/users, /admin/nhac-han-tra, /admin/cau-hinh, /admin/dia-chi (+/tra-cuu-toa-do)"]

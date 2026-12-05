@@ -1,0 +1,15 @@
+stateDiagram-v2
+    [*] --> cho_duyet: [Online] requestLoans()
+    [*] --> dang_muon: [Tại quầy] Admin::store()
+    cho_duyet --> tu_choi: reject()
+    tu_choi --> [*]
+    cho_duyet --> dang_muon: approve()
+    dang_muon --> qua_han: Admin::update() / quá hạn động
+    dang_muon --> cho_xac_nhan_tra: requestReturn()
+    qua_han --> cho_xac_nhan_tra: requestReturn()
+    cho_xac_nhan_tra --> dang_muon: rejectReturn() [!quá hạn]
+    cho_xac_nhan_tra --> qua_han: rejectReturn() [quá hạn]
+    cho_xac_nhan_tra --> da_tra: confirmReturn()
+    dang_muon --> da_tra: confirmReturn() [yeu_cau=0]
+    qua_han --> da_tra: confirmReturn() [yeu_cau=0]
+    da_tra --> [*]

@@ -82,6 +82,10 @@
                             <i class="bi bi-people" aria-hidden="true"></i>
                             <span>Độc giả</span>
                         </a>
+                        <a href="{{ route('admin.danh-gias.index') }}" class="workspace-nav-link @if(request()->routeIs('admin.danh-gias.*')) active @endif" title="Đánh giá sách">
+                            <i class="bi bi-star-half" aria-hidden="true"></i>
+                            <span>Đánh giá sách</span>
+                        </a>
                     </div>
 
                     <div class="nav-section">

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #ffffff;
+    color: #0f172a;
+    padding: 20px;
+    display: inline-block;
+}
+.canvas {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 22px 24px;
+    position: relative;
+}
+.title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #1B365D;
+    text-align: center;
+    letter-spacing: 0.3px;
+    margin-bottom: 4px;
+}
+.subtitle {
+    font-size: 12px;
+    color: #475569;
+    text-align: center;
+    margin-bottom: 16px;
+}
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+.b-teal { background: #E6F4EA; color: #0B533D; border: 1px solid #86efac; }
+.b-navy { background: #E0F2FE; color: #1B365D; border: 1px solid #93c5fd; }
+.b-warn { background: #FEF3C7; color: #92400e; border: 1px solid #fcd34d; }
+.b-red { background: #FEE2E2; color: #991b1b; border: 1px solid #fca5a5; }
+.note-bar {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    font-size: 11px;
+    color: #334155;
+    line-height: 1.45;
+}
+
+
+    .canvas { width: 920px; }
+    .wrap { display: grid; grid-template-columns: 270px 1fr; gap: 24px; align-items: center; }
+    .leg-item { display: flex; align-items: flex-start; gap: 10px; background: #F8FAFC; border: 1px solid #e2e8f0; border-radius: 8px; padding: 9px 12px; margin-bottom: 8px; }
+    .swatch { width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0; margin-top: 3px; }
+    .leg-txt strong { display: block; font-size: 12.2px; color: #0f172a; }
+    .leg-txt span { font-size: 11px; color: #475569; }
+    
+</style>
+</head>
+<body>
+
+    <div class="canvas">
+      <div class="title">BIỂU ĐỒ TỶ LỆ ĐÓNG GÓP CỦA CÁC THÀNH VIÊN NHÓM 04</div>
+      <div class="subtitle">Phân công đồng đều 5 thành viên (20% × 5 = 100% khối lượng công việc dự án)</div>
+      <div class="wrap">
+        <svg viewBox="0 0 260 260" width="260" height="260">
+          <circle cx="130" cy="130" r="75" fill="none" stroke="#0B533D" stroke-width="38" stroke-dasharray="92.25 378.99" stroke-dashoffset="0.00" transform="rotate(-90 130 130)"/><circle cx="130" cy="130" r="75" fill="none" stroke="#1B365D" stroke-width="38" stroke-dasharray="92.25 378.99" stroke-dashoffset="-94.25" transform="rotate(-90 130 130)"/><circle cx="130" cy="130" r="75" fill="none" stroke="#0284C7" stroke-width="38" stroke-dasharray="92.25 378.99" stroke-dashoffset="-188.50" transform="rotate(-90 130 130)"/><circle cx="130" cy="130" r="75" fill="none" stroke="#D97706" stroke-width="38" stroke-dasharray="92.25 378.99" stroke-dashoffset="-282.74" transform="rotate(-90 130 130)"/><circle cx="130" cy="130" r="75" fill="none" stroke="#7C3AED" stroke-width="38" stroke-dasharray="92.25 378.99" stroke-dashoffset="-376.99" transform="rotate(-90 130 130)"/>
+          <text x="130" y="124" text-anchor="middle" font-size="22" font-weight="800" fill="#1B365D">100%</text>
+          <text x="130" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">5 thành viên</text>
+        </svg>
+        <div>
+        <div class="leg-item">
+          <span class="swatch" style="background:#0B533D;"></span>
+          <div class="leg-txt"><strong>1. Nguyễn Trọng Mạnh (2001230509) — 20%</strong><span>Nhóm trưởng · Kiến trúc, CSDL, OTP/2FA, Open Library API, GitHub</span></div>
+        </div>
+        <div class="leg-item">
+          <span class="swatch" style="background:#1B365D;"></span>
+          <div class="leg-txt"><strong>2. Lô Hoàng Vũ (2001231059) — 20%</strong><span>Quản lý Sách, Tác giả, Thể loại, Tìm kiếm AJAX, Nhập CSV, Báo cáo</span></div>
+        </div>
+        <div class="leg-item">
+          <span class="swatch" style="background:#0284C7;"></span>
+          <div class="leg-txt"><strong>3. Huỳnh Tuấn Ngọc (2001230565) — 20%</strong><span>Phiếu mượn 2 chiều, Xuất CSV BOM, Tủ sách Độc giả, Bình luận AJAX</span></div>
+        </div>
+        <div class="leg-item">
+          <span class="swatch" style="background:#D97706;"></span>
+          <div class="leg-txt"><strong>4. Hoàng Đức Tú (2001230842) — 20%</strong><span>Phiếu phạt lũy tiến, Tín dụng 5 cấp, Khóa quyền, Địa chỉ Maps</span></div>
+        </div>
+        <div class="leg-item">
+          <span class="swatch" style="background:#7C3AED;"></span>
+          <div class="leg-txt"><strong>5. Nguyễn Thành Văn (2001231026) — 20%</strong><span>Dashboard thống kê (14/7 chỉ số), Hồ sơ &amp; Avatar, Scheduler 08:00, PHPUnit</span></div>
+        </div></div>
+      </div>
+      <div class="note-bar"><strong>Lưu ý:</strong> Tỷ lệ đóng góp 20% × 5 thành viên được giữ theo tài liệu báo cáo gốc của Nhóm 04 (không có dữ liệu phân tích đóng góp theo từng commit/git blame trong phạm vi kiểm định này).</div>
+    </div>
+</body>
+</html>

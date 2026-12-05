@@ -1,0 +1,28 @@
+flowchart LR
+    Admin([Thủ thư / Admin])
+    subgraph ADMIN[Phân hệ Quản trị Thủ thư]
+      A1((Dashboard Thống kê 14 chỉ số))
+      A2((Quản lý Sách & Nhập CSV))
+      A3((Quản lý Tác giả & Thể loại))
+      A4((Quản lý Mượn - Trả & Xuất CSV))
+      A5((Quản lý Phiếu phạt lũy tiến))
+      A6((Hồ sơ Độc giả 5 cấp & Khóa/Mở))
+      A7((Cấu hình Bảo trì 503 & Hạn mượn))
+      A8((Cấu hình Địa chỉ, Maps & GPS))
+      A9((Quản lý Đánh giá, Hồ sơ & Thông báo))
+      E1((Tra cứu Open Library API))
+      E2((Nhắc hạn trả qua Email))
+      E3((Tự động khóa quá hạn > 20 ngày))
+    end
+    Admin --- A1
+    Admin --- A2
+    Admin --- A3
+    Admin --- A4
+    Admin --- A5
+    Admin --- A6
+    Admin --- A7
+    Admin --- A8
+    Admin --- A9
+    E1 -. "<<extend>>" .-> A2
+    E2 -. "<<extend>>" .-> A4
+    E3 -. "<<extend>>" .-> A4

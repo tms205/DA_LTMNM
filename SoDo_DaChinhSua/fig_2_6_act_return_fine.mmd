@@ -1,0 +1,14 @@
+flowchart TD
+    Start([Bắt đầu: Thủ thư bấm Xác nhận trả]) --> Lock["DB::transaction(3): lockForUpdate(Sach, User, PhieuMuon)"]
+    Lock --> Check{"coTheXacNhanTra()?"}
+    Check -- False --> Err["throw ValidationException (Rollback)"] --> EndErr([Kết thúc])
+    Check -- True --> Upd["UPDATE phieumuon: trang_thai = da_tra, ngay_tra_thuc_te = today()"]
+    Upd --> Late{"ngay_tra_thuc_te > ngay_tra_du_kien?"}
+    Late -- Không --> NoFine["Không tạo phiếu phạt ($fine = null)"] --> Merge((" "))
+    Late -- Có (D >= 1) --> Tier{"D <= 10 ngày?"}
+    Tier -- Có --> F1["TongTien = D * 3.000đ"] --> CreateFine["Tạo/Cập nhật phieuphat (chua_nop)"]
+    Tier -- Không --> F2["TongTien = 30.000 + (D - 10) * 5.000đ"] --> CreateFine
+    CreateFine --> LockCheck{"D > 20 ngày?"}
+    LockCheck -- Có --> AutoLock["UPDATE users: khoa_muon_sach = true + ly_do_khoa"] --> Merge
+    LockCheck -- Không --> Merge
+    Merge --> Notif["$reader->notifyNow('Đã xác nhận trả sách')"] --> EndOk([Kết thúc])

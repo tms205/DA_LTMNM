@@ -1,0 +1,8 @@
+flowchart TB
+    L1["Tầng 1: Client & Trình bày (70 Blade, BS5, Vite 8, Three.js, GSAP, Fetch AJAX)"]
+    L2["Tầng 2: Routing & Middleware (PreventDuringLibraryMaintenance, EnsureUserHasRole, throttle:6,1, 6 FormRequests)"]
+    L3["Tầng 3: Controllers (26) + Services (LoanWorkflow, LibrarySettings, ExternalBookLookup, BookCsvImport, GoogleAuthenticator, LoanDueReminder) + Models (8)"]
+    L4["Tầng 4: MySQL 8 (10 bảng nghiệp vụ + 7 bảng hệ thống), Local Storage, Open Library API, QR API, Gmail SMTP, Google Maps, Nominatim OSM"]
+    L1 <-->|HTTP / JSON + CSRF| L2
+    L2 <--> L3
+    L3 <--> L4

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #ffffff;
+    color: #0f172a;
+    padding: 20px;
+    display: inline-block;
+}
+.canvas {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 22px 24px;
+    position: relative;
+}
+.title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #1B365D;
+    text-align: center;
+    letter-spacing: 0.3px;
+    margin-bottom: 4px;
+}
+.subtitle {
+    font-size: 12px;
+    color: #475569;
+    text-align: center;
+    margin-bottom: 16px;
+}
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+.b-teal { background: #E6F4EA; color: #0B533D; border: 1px solid #86efac; }
+.b-navy { background: #E0F2FE; color: #1B365D; border: 1px solid #93c5fd; }
+.b-warn { background: #FEF3C7; color: #92400e; border: 1px solid #fcd34d; }
+.b-red { background: #FEE2E2; color: #991b1b; border: 1px solid #fca5a5; }
+.note-bar {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    font-size: 11px;
+    color: #334155;
+    line-height: 1.45;
+}
+
+
+</style>
+</head>
+<body>
+
+    <div class="canvas" style="width:1015px;">
+      <div class="title">SƠ ĐỒ UML USE CASE CHI TIẾT — PHÂN HỆ QUẢN TRỊ THỦ THƯ</div>
+      <div class="subtitle">Đối chiếu theo routes/web.php (prefix admin, role:admin), LoanWorkflow và các Controller quản trị</div>
+      <svg viewBox="0 0 990 584" width="970" height="572">
+        
+    <defs>
+      <marker id="arr-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1B365D"/>
+      </marker>
+      <marker id="arr-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0B533D"/>
+      </marker>
+      <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#991B1B"/>
+      </marker>
+      <marker id="arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6D28D9"/>
+      </marker>
+      <marker id="uml-open" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+        <path d="M 1 2 L 10.5 6 L 1 10" fill="none" stroke="#0B533D" stroke-width="1.8"/>
+      </marker>
+      <marker id="uml-open-red" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+        <path d="M 1 2 L 10.5 6 L 1 10" fill="none" stroke="#B91C1C" stroke-width="1.8"/>
+      </marker>
+      <marker id="uml-open-slate" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+        <path d="M 1 2 L 10.5 6 L 1 10" fill="none" stroke="#475569" stroke-width="1.6"/>
+      </marker>
+      <marker id="uml-gen" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="11" markerHeight="11" orient="auto">
+        <polygon points="1,1 13,7 1,13" fill="#ffffff" stroke="#1B365D" stroke-width="1.8"/>
+      </marker>
+    </defs><rect x="188" y="14" width="784" height="560" rx="12" fill="#F8FAFC" stroke="#1B365D" stroke-width="2"/><text x="580" y="38" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1B365D">PHÂN HỆ QUẢN TRỊ THỦ THƯ (/admin &amp; auth chung)</text>
+    <g transform="translate(28,255)">
+      <circle cx="24" cy="14" r="10" fill="#E0F2FE" stroke="#1B365D" stroke-width="2.1"/>
+      <line x1="24" y1="24" x2="24" y2="48" stroke="#1B365D" stroke-width="2.1"/>
+      <line x1="6" y1="33" x2="42" y2="33" stroke="#1B365D" stroke-width="2.1"/>
+      <line x1="24" y1="48" x2="10" y2="68" stroke="#1B365D" stroke-width="2.1"/>
+      <line x1="24" y1="48" x2="38" y2="68" stroke="#1B365D" stroke-width="2.1"/>
+      <text x="24" y="86" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1B365D">Thủ thư / Admin</text>
+      <text x="24" y="102" text-anchor="middle" font-size="9.8" font-weight="600" fill="#475569">(role: admin)</text>
+    </g><line x1="92" y1="295" x2="210" y2="82" stroke="#334155" stroke-width="1.35"/><ellipse cx="365" cy="82" rx="155" ry="25" fill="#E0F2FE" stroke="#1B365D" stroke-width="1.7"/><text x="365" y="80" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Dashboard Thống kê 14 chỉ số</text><text x="365" y="95" text-anchor="middle" font-size="9.6" fill="#475569">Donut chart SVG, cảnh báo quá hạn</text><line x1="92" y1="295" x2="210" y2="140" stroke="#334155" stroke-width="1.35"/><ellipse cx="365" cy="140" rx="155" ry="25" fill="#E6F4EA" stroke="#1B365D" stroke-width="1.7"/><text x="365" y="138" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Quản lý Sách &amp; Nhập CSV</text><text x="365" y="153" text-anchor="middle" font-size="9.6" fill="#475569">CRUD, ảnh bìa, preview CSV 1.000 dòng</text><line x1="92" y1="295" x2="210" y2="198" stroke="#334155" stroke-width="1.35"/><ellipse cx="365" cy="198" rx="155" ry="25" fill="#E6F4EA" stroke="#1B365D" stroke-width="1.7"/><text x="365" y="196" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Quản lý Tác giả &amp; Thể loại</text><text x="365" y="211" text-anchor="middle" font-size="9.6" fill="#475569">Ảnh đại diện, chọn 1–4 tác giả</text><line x1="92" y1="295" x2="210" y2="258" stroke="#334155" stroke-width="1.35"/><ellipse cx="365" cy="258" rx="155" ry="25" fill="#E6F4EA" stroke="#1B365D" stroke-width="1.7"/><text x="365" y="256" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Quản lý Mượn – Trả &amp; Xuất CSV</text><text x="365" y="271" text-anchor="middle" font-size="9.6" fill="#475569">Lập phiếu, Duyệt/Từ chối, Xác nhận trả</text><line x1="92" y1="295" x2="210" y2="318" stroke="#334155" stroke-width="1.35"/><ellipse cx="365" cy="318" rx="155" ry="25" fill="#FEE2E2" stroke="#1B365D" stroke-width="1.7"/><text x="365" y="316" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Quản lý Phiếu phạt lũy tiến</text><text x="365" y="331" text-anchor="middle" font-size="9.6" fill="#475569">3.000đ/5.000đ, xác nhận đã nộp</text><line x1="92" y1="295" x2="210" y2="378" stroke="#334155" stroke-width="1.35"/><ellipse cx="365" cy="378" rx="155" ry="25" fill="#FEF3C7" stroke="#1B365D" stroke-width="1.7"/><text x="365" y="376" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Hồ sơ Độc giả 5 cấp &amp; Khóa</text><text x="365" y="391" text-anchor="middle" font-size="9.6" fill="#475569">Ghi chú, khóa/mở quyền thủ công</text><line x1="92" y1="295" x2="210" y2="438" stroke="#334155" stroke-width="1.35"/><ellipse cx="365" cy="438" rx="155" ry="25" fill="#E0F2FE" stroke="#1B365D" stroke-width="1.7"/><text x="365" y="436" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Cấu hình Bảo trì &amp; Hạn mượn</text><text x="365" y="451" text-anchor="middle" font-size="9.6" fill="#475569">Bật/tắt 503, số ngày mượn mặc định</text><line x1="92" y1="295" x2="210" y2="498" stroke="#334155" stroke-width="1.35"/><ellipse cx="365" cy="498" rx="155" ry="25" fill="#E0F2FE" stroke="#1B365D" stroke-width="1.7"/><text x="365" y="496" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Cấu hình Địa chỉ &amp; Bản đồ</text><text x="365" y="511" text-anchor="middle" font-size="9.6" fill="#475569">Cơ sở, GPS hiện tại (Nominatim), Maps</text><line x1="92" y1="295" x2="210" y2="548" stroke="#334155" stroke-width="1.35"/><ellipse cx="365" cy="548" rx="155" ry="22" fill="#EFF6FF" stroke="#1B365D" stroke-width="1.7"/><text x="365" y="546" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Quản lý Đánh giá &amp; Hồ sơ</text><text x="365" y="561" text-anchor="middle" font-size="9.6" fill="#475569">/admin/danh-gias (lọc/xóa), /ho-so</text><ellipse cx="775" cy="140" rx="155" ry="25" fill="#FEF3C7" stroke="#92400E" stroke-width="1.7"/><text x="775" y="138" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Tra cứu Open Library API</text><text x="775" y="153" text-anchor="middle" font-size="9.6" fill="#475569">Tìm tên/ISBN tự điền vào form</text><ellipse cx="775" cy="212" rx="155" ry="25" fill="#E0F2FE" stroke="#1B365D" stroke-width="1.7"/><text x="775" y="210" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Nhắc hạn trả qua Email</text><text x="775" y="225" text-anchor="middle" font-size="9.6" fill="#475569">Sách đến hạn hôm nay / quá hạn</text><ellipse cx="775" cy="286" rx="155" ry="25" fill="#FEE2E2" stroke="#991B1B" stroke-width="1.7"/><text x="775" y="284" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Tự động khóa quá hạn &gt; 20d</text><text x="775" y="299" text-anchor="middle" font-size="9.6" fill="#475569">applyLateReturn() set khoa_muon_sach</text><line x1="620" y1="140" x2="522" y2="140" stroke="#475569" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#uml-open-slate)"/><text x="571" y="132" text-anchor="middle" font-size="9.8" font-weight="700" fill="#475569">&lt;&lt;extend&gt;&gt;</text><line x1="620" y1="216" x2="522" y2="248" stroke="#475569" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#uml-open-slate)"/><text x="568" y="224" text-anchor="middle" font-size="9.8" font-weight="700" fill="#475569">&lt;&lt;extend&gt;&gt;</text><line x1="620" y1="286" x2="522" y2="266" stroke="#B91C1C" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#uml-open-red)"/><text x="572" y="290" text-anchor="middle" font-size="9.8" font-weight="700" fill="#B91C1C">&lt;&lt;extend&gt;&gt;</text>
+      </svg>
+      <div class="note-bar"><strong>Sửa lỗi kiểm định:</strong> (1) Mũi tên <code>&lt;&lt;extend&gt;&gt;</code> trỏ về ca cơ sở; (2) <em>Tự động khóa quá hạn &gt; 20 ngày</em> xảy ra trong <code>LoanWorkflow::confirmReturn() → applyLateReturn()</code> nên mở rộng cho <em>Quản lý Mượn – Trả</em> (không gắn vào Quản lý Phiếu phạt); (3) <em>Nhắc hạn trả qua Email</em> chỉ lọc sách có <code>ngay_tra_du_kien &lt;= today()</code>.</div>
+    </div>
+</body>
+</html>
